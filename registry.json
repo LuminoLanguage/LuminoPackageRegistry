@@ -31,6 +31,15 @@
           }
         }
       }
+    },
+    "json": {
+      "description": "JSON module for Lumino 2.3-dev3 with string conversions",
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "sha256": "1f10144c1027cea84ee27ecfe8f1f025b7d2c0f5de20648eec718ceafbe1dc86"
+        }
+      }
     }
   }
 }
