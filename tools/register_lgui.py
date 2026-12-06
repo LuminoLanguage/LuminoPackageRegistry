@@ -5,9 +5,9 @@ import json
 from pathlib import Path
 import sys
 
-SOURCE = "9656ff226055bb3fb5d9d6ceea71f69ae21144c3"
+SOURCE = "edd3c2ac768d20b4b8935920a2a887c84f926215"
 NAME = "LGUI"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 PLATFORM = "windows-x64"
 FILENAME = f"{VERSION}-{PLATFORM}.lmpkg"
 staging = Path(sys.argv[1])
@@ -54,6 +54,9 @@ if PLATFORM in platforms:
 if target.exists():
     raise SystemExit("Unindexed package already exists; review manually")
 platforms[PLATFORM] = {"sha256": digest}
+# Preserve all published versions and advance latest only for a newer release.
+if tuple(map(int, VERSION.split("."))) >= tuple(map(int, entry["latest"].split("."))):
+    entry["latest"] = VERSION
 target.parent.mkdir(parents=True, exist_ok=True)
 target.write_bytes(raw)
 idx_path.write_text(json.dumps(idx, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
