@@ -1,0 +1,2 @@
+*.lmpkg -text
+registry.json text eol=lf
