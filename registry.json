@@ -34,12 +34,19 @@
     },
     "LGUI": {
       "description": "Native Win32 graphical user interfaces for Lumino",
-      "latest": "1.0.0",
+      "latest": "1.1.0",
       "versions": {
         "1.0.0": {
           "platforms": {
             "windows-x64": {
               "sha256": "df8cf70cfb77bbb8c45c7992b8e197c45f6f368c62eb0ff5c98e92bef4633c1b"
+            }
+          }
+        },
+        "1.1.0": {
+          "platforms": {
+            "windows-x64": {
+              "sha256": "64b9ed513e02bddd96aeba67b7df4ddb15ea67da78a65a5923469cf1d31c70df"
             }
           }
         }
