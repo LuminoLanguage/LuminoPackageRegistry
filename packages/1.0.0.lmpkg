@@ -1,0 +1,9 @@
+{
+  "format": "lmpkg-1",
+  "name": "lumUtils",
+  "version": "1.0.0",
+  "lumino": "2.3-dev1",
+  "description": "Small arithmetic helpers",
+  "dependencies": {},
+  "source": "addm //lumlan//\nlumlan.init()\nlumlan.defin(\"double\",(x:(int)),int):{return x*2}\nlumlan.defin(\"square\",(x:(int)),int):{return x**2}\n"
+}
