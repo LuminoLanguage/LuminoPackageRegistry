@@ -1,11 +1,12 @@
 {
   "format": "lpr-1",
+  "packages": {
     "LPMtest": {
       "description": "",
       "latest": "1.0.0",
       "versions": {
         "1.0.0": {
-          "sha256": "1c00734fa76b8b7d7e2a7d9b197813bf0dbb9c8ea9723561df32a15a9a61940a"
+          "sha256": "31be2699311f41b3d7877d679b9189b7fb38304c2cf7b787170b4ea1c89e846f"
         }
       }
     },
