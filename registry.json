@@ -1,12 +1,11 @@
 {
   "format": "lpr-1",
-  "packages": {
-    "lumUtils": {
-      "description": "Small arithmetic helpers",
+    "LPMtest": {
+      "description": "",
       "latest": "1.0.0",
       "versions": {
         "1.0.0": {
-          "sha256": "b9039c41dbe2f07029f946e06ec4ef31414f36a0a7e57f9de14c7807057081cc"
+          "sha256": "1c00734fa76b8b7d7e2a7d9b197813bf0dbb9c8ea9723561df32a15a9a61940a"
         }
       }
     },
