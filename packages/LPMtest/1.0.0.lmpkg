@@ -1,0 +1,7 @@
+{
+    "format": "lmpkg-1",
+    "name": "LPMtest",
+    "version": "1.0.0",
+    "lumino": "2.3-dev1",
+    "source": "addm //lumlan// as //ll//\nll.init()\nll.defin(\"spaces\",(n:(int)),return:(string)):{\n    ll.cprint(\"Hello from LPM\")\n}"
+}
