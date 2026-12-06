@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: JJCookieLabs-Group/LuminoLanguage
-          ref: 2840d1d66eaced67556d24e956e29cfba5b6c5ed
+          ref: d76ba796b58a53a804e643f28fd5a60c37a56569
           persist-credentials: false
       - uses: msys2/setup-msys2@v2
         with:
@@ -48,7 +48,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Package build failed' }
           if (!(Test-Path dist/packages/lumWebsite-1.0.0-windows-x64.lmpkg)) { throw 'Expected package missing' }
           Remove-Item -Recurse -Force dist/native-build
-          Set-Content -Path dist/BUILD-COMMIT.txt -Value '2840d1d66eaced67556d24e956e29cfba5b6c5ed' -Encoding ascii
+          Set-Content -Path dist/BUILD-COMMIT.txt -Value 'd76ba796b58a53a804e643f28fd5a60c37a56569' -Encoding ascii
       - uses: actions/upload-artifact@v4
         with:
           name: Lumino-dev3-lumWebsite-1.0.0-windows-x64

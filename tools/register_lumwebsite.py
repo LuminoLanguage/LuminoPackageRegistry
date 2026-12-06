@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import sys
 
-SOURCE = "2840d1d66eaced67556d24e956e29cfba5b6c5ed"
+SOURCE = "d76ba796b58a53a804e643f28fd5a60c37a56569"
 NAME = "lumWebsite"
 VERSION = "1.0.0"
 PLATFORM = "windows-x64"
