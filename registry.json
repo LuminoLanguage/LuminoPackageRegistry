@@ -18,6 +18,19 @@
           "sha256": "1037d29f7d8ca14f444b734215f357006cd7826ccd7ec92641ec2cfbc6870f6c"
         }
       }
+    },
+    "lumWebsite": {
+      "description": "Native web components, local HTTP server and API client",
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "platforms": {
+            "windows-x64": {
+              "sha256": "548b88c35f2c059c42830b40e8bba6cb43261320fda820fc2d7d03e1f71c94fc"
+            }
+          }
+        }
+      }
     }
   }
 }
