@@ -1,7 +1,9 @@
 # Lumino Package Registry
 
-Development preview for LPM 0.1.0 and Lumino 2.3-dev1. Intended repository: `LuminoLanguage/LuminoPackageRegistry`, public, branch `main`.
+Public registry for Lumino Package Manager (LPM). Existing source packages use lmpkg-1; LPM 0.2 and Lumino 2.3-dev3 additionally support platform-specific lmpkg-2 native packages.
 
-Packages contain source only, not DLLs or install scripts. Publish via a reviewed pull request: add `packages/NAME/VERSION.lmpkg`, update `registry.json` with the exact SHA-256 of the file and test installation. Never silently replace a published version. SHA-256 checks integrity against the trusted index, not independent signatures.
+Install a source package with `lpm install lumGreeting`. For lumWebsite on Windows x64, use the matching dev3 distribution from the [package build workflow](https://github.com/LuminoLanguage/LuminoPackageRegistry/actions/workflows/publish-lumwebsite.yml), keep its runtime DLLs next to lumino.exe, and use `lpm install lumWebsite` **after the publish job succeeds**.
 
-Do not publish `lumWebsite` until it is implemented for the native engine.
+The native package workflow builds a pinned engine revision, runs integration tests, creates a matching distribution, and registers the package only after validation. It does not replace existing published package versions. The existing source packages remain available.
+
+For manual source-package publication: add `packages/NAME/VERSION.lmpkg`, update registry.json with the SHA-256 of the exact file, and test installation. For native packages use the platform-specific filename and platforms index. Checksums check integrity against the trusted index, not independent signatures. Native modules run with the user's permissions; only install code you trust.

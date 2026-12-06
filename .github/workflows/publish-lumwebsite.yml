@@ -1,0 +1,84 @@
+name: Build and publish lumWebsite 1.0.0 (Windows x64)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-lumwebsite.yml'
+permissions:
+  contents: read
+concurrency:
+  group: publish-lumwebsite-1.0.0-windows-x64
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: JJCookieLabs-Group/LuminoLanguage
+          ref: 2840d1d66eaced67556d24e956e29cfba5b6c5ed
+          persist-credentials: false
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-binutils
+            mingw-w64-ucrt-x86_64-boost
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+      - name: Build and test matching engine and native module
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+          cmake --install build --prefix dist
+      - name: Validate Windows package and create distribution
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python tests/test_website_native.py dist/lumino.exe dist/lpm.exe dist/native-build/lumWebsite.dll
+          if ($LASTEXITCODE -ne 0) { throw 'Native integration tests failed' }
+          python scripts/package_website.py dist/lpm.exe dist/native-build/lumWebsite.dll dist/packages
+          if ($LASTEXITCODE -ne 0) { throw 'Package build failed' }
+          if (!(Test-Path dist/packages/lumWebsite-1.0.0-windows-x64.lmpkg)) { throw 'Expected package missing' }
+          Remove-Item -Recurse -Force dist/native-build
+          Set-Content -Path dist/BUILD-COMMIT.txt -Value '2840d1d66eaced67556d24e956e29cfba5b6c5ed' -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lumino-dev3-lumWebsite-1.0.0-windows-x64
+          path: dist/
+          if-no-files-found: error
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: Lumino-dev3-lumWebsite-1.0.0-windows-x64
+          path: staging
+      - name: Validate package and register immutable platform variant
+        run: python3 tools/register_lumwebsite.py staging
+      - name: Commit only the validated package and index
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- registry.json packages/lumWebsite/1.0.0-windows-x64.lmpkg
+          if git diff --cached --quiet; then
+            echo 'Identical version already published'
+          else
+            git commit -m 'Publish lumWebsite 1.0.0 for Windows x64'
+            git push origin HEAD:main
+          fi
