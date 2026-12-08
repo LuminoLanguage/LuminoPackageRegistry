@@ -53,11 +53,14 @@
       }
     },
     "olcompile": {
-      "description": "OLumino 0.1 beta - experimental Lumino to Windows x64 PE compiler; requires CLumino 2.4.5",
-      "latest": "0.1.0",
+      "description": "OLumino 0.1.1 beta - experimental Lumino to Windows x64 PE compiler; fixes named calls and quoted paths; requires CLumino 2.4.5",
+      "latest": "0.1.1",
       "versions": {
         "0.1.0": {
           "sha256": "d9798ee11baaef4637d2745a3e262f5a6f072284678dbe2b6fd2becd48cc6b7c"
+        },
+        "0.1.1": {
+          "sha256": "be707b82a016a18380cc49570067872607561983efbf4e03c7c71e34cc80d87e"
         }
       }
     }
