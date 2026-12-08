@@ -9,3 +9,6 @@ The source packages use the historical lmpkg-1 engine field 2.3-dev1, required b
 The workflow builds the exact source revision, runs the engine suite, installs each candidate through an isolated registry, checks LPM integrity and executes real tests on Windows. The publisher preserves prior versions and advances latest only for candidates whose tests pass. A failure is reported; the previous version remains indexed. The workflow refuses a different toolchain ABI instead of publishing incompatible DLLs.
 
 Use `lpm install NAME@VERSION` to select an older version explicitly.
+
+## Follow-up
+LPMtest, lumWebsite and LGUI were published after their Windows tests passed. Keep json 1.0.0 as requested. The focused retry tests olcompile only, with contiguous PE virtual sections and structural validation before Windows execution. The unpublished 0.2.0 candidate is corrected in place; published packages remain immutable.

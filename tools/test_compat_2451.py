@@ -103,6 +103,33 @@ try:{json.dumps(d,-1)}except():{caught=TRUE}
 assert(caught)
 ''')], work, env)
 
+
+def validate_pe(exe):
+    import struct
+    b = exe.read_bytes()
+    u16 = lambda at: struct.unpack_from("<H", b, at)[0]
+    u32 = lambda at: struct.unpack_from("<I", b, at)[0]
+    pe = u32(60)
+    assert b[:2] == b"MZ" and b[pe:pe+4] == b"PE\0\0"
+    assert u16(pe+4) == 0x8664
+    opt = pe+24
+    assert u16(opt) == 0x20b
+    align, file_align = u32(opt+32), u32(opt+36)
+    assert align == 4096 and file_align == 512
+    table = opt+u16(pe+20)
+    end = align
+    raw_end = u32(opt+60)
+    for i in range(u16(pe+6)):
+        at = table+40*i
+        name = b[at:at+8].rstrip(b"\0").decode()
+        size, rva, raw_size, raw_at = struct.unpack_from("<IIII", b, at+8)
+        print("PE SECTION", exe.name, name, size, hex(rva), raw_size, raw_at, flush=True)
+        assert rva == end, (name,rva,end)
+        assert raw_at == raw_end and raw_size % file_align == 0 and raw_at+raw_size <= len(b)
+        end = rva+((max(size,raw_size)+align-1)//align)*align
+        raw_end = raw_at+raw_size
+    assert u32(opt+56) == end and raw_end == len(b)
+
 def test_olcompile(work, env):
     pre = "addm //lumlan//\nlumlan.init()\n"
     cases = [
@@ -143,8 +170,10 @@ lumlan.cprint(s,"\\n",s[0:5],"\\n")''', b"Hello OLumino\nHello\n", 0),
     # Native EXEs are launched by Windows itself, never through CLumino.
     for name, body, expected, code in cases:
         exe = work / (name + ".exe")
-        assert exe.read_bytes().startswith(b"MZ")
+        validate_pe(exe)
+        print("Launching Windows executable", exe.name, flush=True)
         assert run([exe], work, env, code=code, timeout=20) == expected
+    validate_pe(work/"quoted path.exe")
     assert run([work/"quoted path.exe"], work, env) == b"Hello from OLumino!\n"
     for name in bad:
         assert not (work/("bad_"+name+".exe")).exists()
@@ -158,11 +187,7 @@ def test_website(work, env):
     # The upstream integration suite builds its own package; also load our actual installed candidate.
     run([lumino, script(work, "load_website.lmno", "addm //lumWebsite//\nlumWebsite.init()\n")], work, env)
 
-for name, version, test, native in [
-    ("LPMtest","1.0.1",test_lpm,False), ("json","1.1.0",test_json,False),
-    ("olcompile","0.2.0",test_olcompile,False),
-    ("lumWebsite","1.1.0",test_website,True), ("LGUI","1.2.0",test_lgui,True)
-]:
+for name, version, test, native in [("olcompile","0.2.0",test_olcompile,False)]:
     try:
         with tempfile.TemporaryDirectory(prefix="lpm-2451-") as tmp:
             work = Path(tmp)

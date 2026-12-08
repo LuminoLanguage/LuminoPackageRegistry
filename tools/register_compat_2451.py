@@ -7,8 +7,7 @@ import sys
 
 ABI = "lumino-private-5-lvm/windows/x64/gcc-16.2.0/boost-109200/stdcpp-20260807/cxx11-1"
 SOURCE = "918c3c96c83960cc71ae62e58e13dc176521b48d"
-EXPECTED = {"LPMtest": ("1.0.1",False), "json": ("1.1.0",False),
-            "olcompile": ("0.2.0",False), "lumWebsite": ("1.1.0",True), "LGUI": ("1.2.0",True)}
+EXPECTED = {"olcompile": ("0.2.0",False)}
 staging = Path(sys.argv[1])
 report = json.loads((staging/"report.json").read_bytes())
 assert report["source"] == SOURCE and report["abi"] == ABI

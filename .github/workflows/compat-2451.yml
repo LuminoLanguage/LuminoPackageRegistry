@@ -1,11 +1,11 @@
-name: Validate and publish CLumino 2.4.51 packages
+name: Validate and publish olcompile 0.2.0
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
       - '.github/workflows/compat-2451.yml'
-      - 'compat-2451/**'
+      - 'compat-2451/olcompile-0.2.0.lmpkg'
       - 'tools/test_compat_2451.py'
       - 'tools/register_compat_2451.py'
 permissions:
@@ -46,13 +46,6 @@ jobs:
           cmake --build build --parallel 2
           ctest --test-dir build --output-on-failure
           cmake --install build --prefix dist
-      - name: Build LGUI with current native ABI
-        shell: msys2 {0}
-        continue-on-error: true
-        run: |
-          set -euo pipefail
-          cd engine
-          g++ -std=c++17 -O2 -shared -I. modules/LGUI/LGUI.cpp -o dist/native-build/LGUI.dll -lcomctl32 -lcomdlg32 -lgdi32 -luser32 -lws2_32 -lmswsock
       - name: Validate packages against actual Windows engine
         shell: pwsh
         run: |
@@ -86,7 +79,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- registry.json packages
           if ! git diff --cached --quiet; then
-            git commit -m 'Publish packages validated for CLumino 2.4.51'
+            git commit -m 'Publish olcompile 0.2.0 validated on Windows'
             git push origin HEAD:main
           fi
       - name: Report incomplete migration
