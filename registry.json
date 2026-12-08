@@ -2,22 +2,32 @@
   "format": "lpr-1",
   "packages": {
     "LPMtest": {
-      "description": "",
-      "latest": "1.0.0",
+      "description": "LPM source package smoke test for CLumino 2.4.51",
+      "latest": "1.0.1",
       "versions": {
         "1.0.0": {
           "sha256": "44559f741e5c89d642ff1915bad47e580cf6b7faf829a5b1f0a1b61f30d71ae1"
+        },
+        "1.0.1": {
+          "sha256": "994b5095e011153b456e527460fa814148e3121f015b6967dc85262f02e5f8b0"
         }
       }
     },
     "lumWebsite": {
-      "description": "Native web components, local HTTP server and API client",
-      "latest": "1.0.0",
+      "description": "Native web components, local HTTP server and API client for CLumino 2.4.51",
+      "latest": "1.1.0",
       "versions": {
         "1.0.0": {
           "platforms": {
             "windows-x64": {
               "sha256": "548b88c35f2c059c42830b40e8bba6cb43261320fda820fc2d7d03e1f71c94fc"
+            }
+          }
+        },
+        "1.1.0": {
+          "platforms": {
+            "windows-x64": {
+              "sha256": "de2dd589216bb258463f8d6c81bfb1f5f02008e1f519254a6be2081764d30dea"
             }
           }
         }
@@ -33,8 +43,8 @@
       }
     },
     "LGUI": {
-      "description": "Native Win32 graphical user interfaces for Lumino",
-      "latest": "1.1.0",
+      "description": "Native Win32 graphical user interfaces for CLumino 2.4.51",
+      "latest": "1.2.0",
       "versions": {
         "1.0.0": {
           "platforms": {
@@ -47,6 +57,13 @@
           "platforms": {
             "windows-x64": {
               "sha256": "64b9ed513e02bddd96aeba67b7df4ddb15ea67da78a65a5923469cf1d31c70df"
+            }
+          }
+        },
+        "1.2.0": {
+          "platforms": {
+            "windows-x64": {
+              "sha256": "821281dd55172bd0558dc832e0101d31862ff8ac29b52e00adb71687c265b567"
             }
           }
         }

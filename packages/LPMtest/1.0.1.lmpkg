@@ -1,0 +1,9 @@
+{
+  "format": "lmpkg-1",
+  "name": "LPMtest",
+  "version": "1.0.1",
+  "lumino": "2.3-dev1",
+  "description": "LPM source package smoke test for CLumino 2.4.51",
+  "source": "addm //lumlan// as //ll//\nll.init()\nll.defin(\"spaces\",(),return:(VOID)):{\n    ll.cprint(\"Hello from LPM\\n\")\n}\nll.defin(\"version\",(),string):{return \"1.0.1\"}\nll.defin(\"sum\",(x:(int),y:(int)),int):{return x+y}\n",
+  "dependencies": {}
+}
