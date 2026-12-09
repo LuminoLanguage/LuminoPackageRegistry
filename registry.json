@@ -81,6 +81,9 @@
         },
         "0.2.0": {
           "sha256": "ce4c0cae1a0b112f1ed42af2ddfbc1b067e0e699b35530483f545f73f24d109e"
+        },
+        "0.4.1": {
+          "sha256": "cf74220eac08fc6be2a823132ee20938dc9e1873c517df635a4125efdcc049bc"
         }
       }
     }
