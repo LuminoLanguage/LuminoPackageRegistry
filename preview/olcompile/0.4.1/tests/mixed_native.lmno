@@ -1,0 +1,9 @@
+addm //lumlan//
+lumlan.init()
+lumlan.defin("swap",(v:(any)),any):{return [v,TRUE,"ok"]}
+var x:(any)=42
+x="changed"
+var r:(lst)=function("swap",(x,))
+var t:(tuple)=(r[0],r[1])
+var d:(dct)={"k":t}
+lumlan.cprint(d["k"][0]," ",d["k"][1]," ",r[2],"\n")

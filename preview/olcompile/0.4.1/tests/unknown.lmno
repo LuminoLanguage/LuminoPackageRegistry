@@ -1,0 +1,3 @@
+addm //lumlan//
+lumlan.init()
+lumlan.cprint(x)

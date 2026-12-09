@@ -1,0 +1,12 @@
+addm //lumlan//
+lumlan.init()
+var a:(lst)=[1,"x"]
+var b:(lst)=a
+for(i:(int)=0,i<10,i++):{a.append(i)}
+b[0]=TRUE
+lumlan.cprint(a[0]," ",b.len()," ",a[-1],"\n")
+var d:(dct)={"x":1}
+d["x"]="changed"
+d["y"]=a
+d.add("z",TRUE)
+lumlan.cprint(d["x"]," ",d["y"][0]," ",d["z"]," ",d.len(),"\n")

@@ -1,0 +1,7 @@
+addm //lumlan//
+lumlan.init()
+var n:(int)=(2+3)*4
+assert(n==20)
+assert(-7/%3==-3)
+assert(-7%3==2)
+lumlan.cprint(n-2*3,"\n")

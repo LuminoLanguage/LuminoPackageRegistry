@@ -1,0 +1,4 @@
+addm //lumlan//
+lumlan.init()
+var x:(const int)=1
+x=2

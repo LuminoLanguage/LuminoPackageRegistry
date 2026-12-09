@@ -1,0 +1,5 @@
+addm //lumlan//
+addm //calculator// as //calc//
+lumlan.init()
+calc.init()
+lumlan.defin("double_square",(x:(int)),int):{return calc.square(x)*2}

@@ -1,0 +1,68 @@
+PASS interpreter demo
+PASS interpreter hello
+PASS interpreter math
+PASS interpreter types
+PASS interpreter nested
+PASS interpreter escapes
+PASS interpreter const
+PASS interpreter bad_type
+PASS interpreter bad_expr
+PASS interpreter unknown
+PASS interpreter zero
+PASS interpreter overflow
+PASS interpreter unclosed
+PASS interpreter unsupported
+PASS interpreter modules
+PASS interpreter collections
+PASS interpreter native
+PASS interpreter dll_module
+PASS interpreter tmp_scope
+PASS interpreter tmp_expired
+PASS interpreter for_loops
+PASS interpreter collection_mutation
+PASS interpreter else_chain
+PASS interpreter native_wide
+PASS interpreter trace_error
+PASS interpreter integer_bounds
+PASS interpreter bigint
+PASS interpreter short_circuit
+PASS interpreter mixed_native
+PASS interpreter recursion
+PASS version lumino
+PASS version olcompile
+PASS check/LOPT
+PASS dump LIR
+PASS shared frontend math
+PASS shared frontend mixed_native
+PASS shared frontend modules
+PASS AOT demo 91648 bytes
+PASS AOT hello 82944 bytes
+PASS AOT math 86528 bytes
+PASS AOT types 87040 bytes
+PASS AOT nested 88064 bytes
+PASS AOT escapes 83968 bytes
+PASS AOT const 83456 bytes
+PASS AOT bad_type 83456 bytes
+PASS AOT bad_expr 83968 bytes
+PASS compiler rejection unknown
+PASS AOT zero 82944 bytes
+PASS AOT overflow 84480 bytes
+PASS compiler rejection unclosed
+PASS compiler rejection unsupported
+PASS AOT modules 90624 bytes
+PASS AOT collections 91648 bytes
+PASS AOT native 90112 bytes
+PASS AOT dll_module 89088 bytes
+PASS AOT tmp_scope 89088 bytes
+PASS compiler rejection tmp_expired
+PASS AOT for_loops 97792 bytes
+PASS AOT collection_mutation 96256 bytes
+PASS AOT else_chain 88576 bytes
+PASS AOT native_wide 90112 bytes
+PASS AOT trace_error 86528 bytes
+PASS AOT integer_bounds 86528 bytes
+PASS AOT bigint 119808 bytes
+PASS AOT short_circuit 88064 bytes
+PASS AOT mixed_native 92160 bytes
+PASS AOT recursion 94208 bytes
+TOTAL 30 interpreter, 26 AOT executions, 4 compile rejections, 7 CLI/shared-frontend checks

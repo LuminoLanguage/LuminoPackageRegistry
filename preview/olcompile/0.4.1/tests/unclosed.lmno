@@ -1,0 +1,4 @@
+addm //lumlan//
+lumlan.init()
+if(TRUE):{
+lumlan.cprint("ok\n")

@@ -1,0 +1,168 @@
+^ Shared LVS/LRT. All language values are handles to aligned 16-byte records. ^
+addm //lumlan//
+addm //systm//
+addm //filemgr//
+lumlan.init()
+systm.init()
+filemgr.init()
+lumlan.defin("strptr",(s:(string)),int):{return systm.to_int(systm.address(s))}
+lumlan.defin("ptrstr",(x:(int)),string):{return systm.cstring(systm.from_int(x))}
+lumlan.defin("natstr",(n:(int)),string):{
+    var d:(string)="0123456789" var s:(string)="" if(n==0):{return "0"}
+    if(n==-9223372036854775808):{return "-9223372036854775808"}
+    var neg:(bool)=n<0 if(neg):{n=0-n}
+    while(n>0):{s=d[n%10]+s n=n/%10}
+    if(neg):{return "-"+s} return s
+}
+lumlan.defin("fail",(stage:(string),site:(string),msg:(string)),VOID):{
+    var pos:(int)=0 while(pos<site.len() AND site[pos]!="\n"):{pos++}
+    lumlan.cprint("[L041/",stage,"] ",site[0:pos],": ",msg,"\n")
+    if(pos<site.len()):{lumlan.cprint("Call stack:\n",site[pos+1:site.len()],"\n")} exit(2)
+}
+lumlan.defin("newvalue",(id:(int),flags:(int),payload:(int)),int):{
+    var p:(ptr)=systm.calloc(1,16) systm.write(p,id,byte) systm.write(systm.offset(p,1),flags,byte) systm.write(systm.offset(p,8),payload,i64) return systm.to_int(p)
+}
+lumlan.defin("vid",(v:(int)),int):{return systm.read(systm.from_int(v),byte)}
+lumlan.defin("vf",(v:(int)),int):{return systm.read(systm.offset(systm.from_int(v),1),byte)}
+lumlan.defin("vp",(v:(int)),int):{return systm.read(systm.offset(systm.from_int(v),8),i64)}
+lumlan.defin("kind",(v:(int)),int):{return function("vf",(v,)) BAND 7}
+lumlan.defin("copyv",(v:(int),flags:(int)),int):{return function("newvalue",(function("vid",(v,)),(function("vf",(v,)) BAND 63) BOR flags,function("vp",(v,)),))}
+lumlan.defin("vi",(x:(int)),int):{return function("newvalue",(1,0,x,))}
+lumlan.defin("vb",(x:(bool)),int):{if(x):{return function("newvalue",(4,0,1,))} return function("newvalue",(4,0,0,))}
+lumlan.defin("vs",(x:(string)),int):{return function("newvalue",(5,8,function("strptr",(x,)),))}
+lumlan.defin("iv",(v:(int),site:(string)),int):{if(function("vid",(v,))!=1 OR function("kind",(v,))!=0):{function("fail",("EXECUTION/TYPE",site,"expected int",))} return function("vp",(v,))}
+lumlan.defin("bv",(v:(int),site:(string)),bool):{if(function("vid",(v,))!=4 OR function("kind",(v,))!=0):{function("fail",("EXECUTION/TYPE",site,"expected bool",))} return function("vp",(v,))!=0}
+lumlan.defin("sv",(v:(int),site:(string)),string):{if(function("vid",(v,))!=5 OR function("kind",(v,))!=0):{function("fail",("EXECUTION/TYPE",site,"expected string",))} return function("ptrstr",(function("vp",(v,)),))}
+lumlan.defin("matches",(v:(int),t:(int)),bool):{if(t==255):{return TRUE} if(t==1):{return function("isint",(v,))} if(t>=256):{return function("kind",(v,))==t-256} return function("kind",(v,))==0 AND function("vid",(v,))==t}
+lumlan.defin("typed",(v:(int),t:(int),site:(string)),int):{if(NOT function("matches",(v,t,))):{function("fail",("EXECUTION/TYPE",site,"type mismatch",))} return v}
+lumlan.defin("show",(v:(int)),string):{
+    var k:(int)=function("kind",(v,))
+    if(k!=0):{if(k==1):{return "<lst>"} if(k==2):{return "<dct>"} return "<tuple>"}
+    var id:(int)=function("vid",(v,)) var p:(int)=function("vp",(v,))
+    if(id==0):{return "VOID"} if(id==4):{if(p!=0):{return "TRUE"} return "FALSE"} if(id==5 OR id==2):{return function("ptrstr",(p,))} return function("natstr",(p,))
+}
+^ Runtime stack is a reusable array of handles. State[0] is the active length. ^
+lumlan.defin("push",(s:(lst),st:(lst),v:(int)),VOID):{if(st[0]==s.len()):{s.append(v)}else():{s[st[0]]=v} st[0]=st[0]+1}
+lumlan.defin("pop",(s:(lst),st:(lst),site:(string)),int):{if(st[0]<=0):{function("fail",("INTERNAL/STACK",site,"stack underflow",))} st[0]=st[0]-1 return s[st[0]]}
+lumlan.defin("takeargs",(s:(lst),st:(lst),n:(int),site:(string)),lst):{if(n>st[0]):{function("fail",("INTERNAL/STACK",site,"argument stack underflow",))} var a:(lst)=[] var start:(int)=st[0]-n for(i:(int)=start,i<st[0],i++):{a.append(s[i])} st[0]=start return a}
+lumlan.defin("bind",(env:(dct),key:(string),meta:(int),v:(int),site:(string)),VOID):{
+    var t:(int)=meta/%256 var f:(int)=meta%256 function("typed",(v,t,site,))
+    env[key]=function("copyv",(v,f,)) env["type:"+key]=t
+}
+lumlan.defin("loadv",(env:(dct),key:(string),site:(string)),int):{if(NOT (key in env) OR env[key]==0):{function("fail",("EXECUTION/NAME",site,"undefined variable "+key,))} return function("copyv",(env[key],0,))}
+lumlan.defin("storev",(env:(dct),key:(string),v:(int),site:(string)),VOID):{
+    if(NOT (key in env) OR env[key]==0):{function("fail",("EXECUTION/NAME",site,"undefined variable "+key,))}
+    var old:(int)=env[key] var f:(int)=function("vf",(old,)) BAND 192
+    if((f BAND 64)!=0):{function("fail",("EXECUTION/CONST",site,"cannot assign constant "+key,))}
+    function("typed",(v,env["type:"+key],site,)) env[key]=function("copyv",(v,f,)) systm.free(systm.from_int(old))
+}
+lumlan.defin("clearv",(env:(dct),key:(string)),VOID):{if(key in env AND env[key]!=0):{systm.free(systm.from_int(env[key])) env[key]=0}}
+lumlan.defin("eqv",(a:(int),b:(int)),bool):{
+    if(function("isint",(a,)) AND function("isint",(b,)) AND (function("vid",(a,))==2 OR function("vid",(b,))==2)):{return function("bigcmp",(function("bigstr",(a,)),function("bigstr",(b,)),))==0} if(function("kind",(a,))!=function("kind",(b,)) OR function("vid",(a,))!=function("vid",(b,))):{return FALSE}
+    if(function("vid",(a,))==5 AND function("kind",(a,))==0):{return function("ptrstr",(function("vp",(a,)),))==function("ptrstr",(function("vp",(b,)),))}
+    return function("vp",(a,))==function("vp",(b,))
+}
+^ Decimal arbitrary-precision integers. Native machine integers remain the fast path. ^
+lumlan.defin("absdigits",(s:(string)),string):{var i:(int)=0 if(s[0]=="-"):{i=1} while(i+1<s.len() AND s[i]=="0"):{i++} return s[i:s.len()]}
+lumlan.defin("signnum",(s:(string)),bool):{return s[0]=="-" AND function("absdigits",(s,))!="0"}
+lumlan.defin("magcmp",(a:(string),b:(string)),int):{if(a.len()<b.len()):{return -1} if(a.len()>b.len()):{return 1} if(a<b):{return -1} if(a>b):{return 1} return 0}
+lumlan.defin("dig",(c:(string)),int):{var d:(string)="0123456789" for(i:(int)=0,i<10,i++):{if(c==d[i]):{return i}} function("fail",("INTERNAL/BIGINT","<digits>","invalid decimal digit",)) return 0}
+lumlan.defin("magadd",(a:(string),b:(string)),string):{var i:(int)=a.len()-1 var j:(int)=b.len()-1 var carry:(int)=0 var result:(string)="" var d:(string)="0123456789" while(i>=0 OR j>=0 OR carry!=0):{var n:(int)=carry if(i>=0):{n+=function("dig",(a[i],)) i--} if(j>=0):{n+=function("dig",(b[j],)) j--} result=d[n%10]+result carry=n/%10} return result}
+lumlan.defin("magsub",(a:(string),b:(string)),string):{var i:(int)=a.len()-1 var j:(int)=b.len()-1 var borrow:(int)=0 var result:(string)="" var d:(string)="0123456789" while(i>=0):{var n:(int)=function("dig",(a[i],))-borrow if(j>=0):{n-=function("dig",(b[j],)) j--} borrow=0 if(n<0):{n+=10 borrow=1} result=d[n]+result i--} return function("absdigits",(result,))}
+lumlan.defin("signed",(a:(string),neg:(bool)),string):{if(neg AND a!="0"):{return "-"+a} return a}
+lumlan.defin("bigadd",(a:(string),b:(string)),string):{var x:(string)=function("absdigits",(a,)) var y:(string)=function("absdigits",(b,)) var na:(bool)=function("signnum",(a,)) var nb:(bool)=function("signnum",(b,)) if(na==nb):{return function("signed",(function("magadd",(x,y,)),na,))} var cmp:(int)=function("magcmp",(x,y,)) if(cmp>=0):{return function("signed",(function("magsub",(x,y,)),na,))} return function("signed",(function("magsub",(y,x,)),nb,))}
+lumlan.defin("bigneg",(a:(string)),string):{return function("signed",(function("absdigits",(a,)),NOT function("signnum",(a,)),))}
+lumlan.defin("bigmul",(a:(string),b:(string)),string):{var x:(string)=function("absdigits",(a,)) var y:(string)=function("absdigits",(b,)) if(x=="0" OR y=="0"):{return "0"} var out:(string)="0" var suffix:(string)="" var i:(int)=y.len()-1 while(i>=0):{var n:(int)=function("dig",(y[i],)) var part:(string)="0" for(j:(int)=0,j<n,j++):{part=function("magadd",(part,x,))} if(n!=0):{out=function("magadd",(out,part+suffix,))} suffix+="0" i--} return function("signed",(out,function("signnum",(a,))!=function("signnum",(b,)),))}
+lumlan.defin("bigcmp",(a:(string),b:(string)),int):{var na:(bool)=function("signnum",(a,)) var nb:(bool)=function("signnum",(b,)) if(na!=nb):{if(na):{return -1} return 1} var c:(int)=function("magcmp",(function("absdigits",(a,)),function("absdigits",(b,)),)) if(na):{return 0-c} return c}
+lumlan.defin("bigdiv",(a:(string),b:(string),rem:(bool),site:(string)),string):{var x:(string)=function("absdigits",(a,)) var y:(string)=function("absdigits",(b,)) if(y=="0"):{function("fail",("EXECUTION/ARITHMETIC",site,"division by zero",))} var q:(string)="" var remainder:(string)="0" var digits:(string)="0123456789" for(i:(int)=0,i<x.len(),i++):{remainder=function("absdigits",(remainder+x[i],)) var d:(int)=0 while(function("magcmp",(remainder,y,))>=0):{remainder=function("magsub",(remainder,y,)) d++} q+=digits[d]} q=function("absdigits",(q,)) var na:(bool)=function("signnum",(a,)) var nb:(bool)=function("signnum",(b,)) if(na!=nb AND remainder!="0"):{q=function("magadd",(q,"1",)) remainder=function("magsub",(y,remainder,))} if(rem):{return function("signed",(remainder,nb,))} return function("signed",(q,na!=nb,))}
+lumlan.defin("fits64",(s:(string)),bool):{var lim:(string)="9223372036854775807" if(function("signnum",(s,))):{lim="9223372036854775808"} return function("magcmp",(function("absdigits",(s,)),lim,))<=0}
+lumlan.defin("bigvalue",(s:(string)),int):{var a:(string)=function("absdigits",(s,)) var neg:(bool)=function("signnum",(s,)) if(function("fits64",(s,))):{var x:(int)=0 for(i:(int)=0,i<a.len(),i++):{x=x*10-function("dig",(a[i],))} if(NOT neg):{x=0-x} return function("vi",(x,))} return function("newvalue",(2,8,function("strptr",(function("signed",(a,neg,)),)),))}
+lumlan.defin("isint",(v:(int)),bool):{var id:(int)=function("vid",(v,)) return function("kind",(v,))==0 AND (id==1 OR id==2)}
+lumlan.defin("bigstr",(v:(int)),string):{if(function("vid",(v,))==2):{return function("ptrstr",(function("vp",(v,)),))} return function("natstr",(function("vp",(v,)),))}
+lumlan.defin("bigop",(a:(int),b:(int),op:(string),site:(string)),int):{var x:(string)=function("bigstr",(a,)) var y:(string)=function("bigstr",(b,)) if(op=="+"):{return function("bigvalue",(function("bigadd",(x,y,)),))} if(op=="-"):{return function("bigvalue",(function("bigadd",(x,function("bigneg",(y,)),)),))} if(op=="*"):{return function("bigvalue",(function("bigmul",(x,y,)),))} if(op=="/%" OR op=="%"):{return function("bigvalue",(function("bigdiv",(x,y,op=="%",site,)),))} var cmp:(int)=function("bigcmp",(x,y,)) if(op=="<"):{return function("vb",(cmp<0,))} if(op==">"):{return function("vb",(cmp>0,))} if(op=="<="):{return function("vb",(cmp<=0,))} if(op==">="):{return function("vb",(cmp>=0,))} function("fail",("EXECUTION/BIGINT",site,"operator not implemented for BigInt: "+op,)) return 0}
+lumlan.defin("binary",(a:(int),b:(int),op:(string),site:(string)),int):{
+    if(op=="=="):{return function("vb",(function("eqv",(a,b,)),))} if(op=="!="):{return function("vb",(NOT function("eqv",(a,b,)),))}
+    if(op=="AND" OR op=="OR" OR op=="XORBOOL"):{var x:(bool)=function("bv",(a,site,)) var y:(bool)=function("bv",(b,site,)) if(op=="AND"):{return function("vb",(x AND y,))} if(op=="OR"):{return function("vb",(x OR y,))} return function("vb",(x!=y,))}
+    if(op=="+" AND function("vid",(a,))==5 AND function("kind",(a,))==0):{return function("vs",(function("sv",(a,site,))+function("sv",(b,site,)),))}
+    if(function("isint",(a,)) AND function("isint",(b,)) AND (function("vid",(a,))==2 OR function("vid",(b,))==2)):{return function("bigop",(a,b,op,site,))}
+    var x:(int)=function("iv",(a,site,)) var y:(int)=function("iv",(b,site,)) var mx:(int)=9223372036854775807 var mn:(int)=-9223372036854775808
+    if(op=="<"):{return function("vb",(x<y,))} if(op==">"):{return function("vb",(x>y,))} if(op=="<="):{return function("vb",(x<=y,))} if(op==">="):{return function("vb",(x>=y,))}
+    if(op=="+"):{if((y>0 AND x>mx-y) OR (y<0 AND x<mn-y)):{return function("bigop",(a,b,op,site,))} return function("vi",(x+y,))}
+    if(op=="-"):{if((y>0 AND x<mn+y) OR (y<0 AND x>mx+y)):{return function("bigop",(a,b,op,site,))} return function("vi",(x-y,))}
+    if(op=="*"):{var bad:(bool)=FALSE if(x>0 AND y>0):{bad=x>mx/%y}else(if(x>0 AND y<0)):{var bound:(int)=mn/%x if(mn%x!=0):{bound++} bad=y<bound}else(if(x<0 AND y>0)):{var bound:(int)=mn/%y if(mn%y!=0):{bound++} bad=x<bound}else(if(x<0 AND y<0)):{var bound:(int)=mx/%y if(mx%y!=0):{bound++} bad=x<bound} if(bad):{return function("bigop",(a,b,op,site,))} return function("vi",(x*y,))}
+    if(op=="/%" OR op=="%"): {if(y==0):{function("fail",("EXECUTION/ARITHMETIC",site,"division by zero",))} if(x==mn AND y==-1):{if(op=="%"): {return function("vi",(0,))} return function("bigop",(a,b,op,site,))} var quotient:(int)=x/%y var rest:(int)=x%y if(op=="/%"): {return function("vi",(quotient,))} return function("vi",(rest,))}
+    if(op=="BAND"):{return function("vi",(x BAND y,))} if(op=="BOR"):{return function("vi",(x BOR y,))} if(op=="XOR"):{return function("vi",(x XOR y,))}
+    if(op=="LSHIFT" OR op=="RSHIFT"):{if(y<0 OR y>63):{function("fail",("EXECUTION/ARITHMETIC",site,"invalid shift",))} if(op=="LSHIFT"):{return function("vi",(x LSHIFT y,))} return function("vi",(x RSHIFT y,))}
+    function("fail",("EXECUTION/OPERATOR",site,"unsupported operator "+op,)) return 0
+}
+^ Stable header: count, capacity, address of contiguous 16-byte LVS elements. ^
+lumlan.defin("makecol",(a:(lst),k:(int)),int):{
+    var p:(ptr)=systm.calloc(1,24) var cap:(int)=a.len()+4 var data:(ptr)=systm.calloc(cap,16)
+    systm.write(p,a.len(),i64) systm.write(systm.offset(p,8),cap,i64) systm.write(systm.offset(p,16),systm.to_int(data),i64)
+    for(i:(int)=0,i<a.len(),i++):{var e:(ptr)=systm.offset(data,i*16) systm.memcpy(e,systm.from_int(a[i]),16) systm.write(systm.offset(e,1),function("vf",(a[i],)) BAND 63,byte)}
+    return function("newvalue",(255,k BOR 8,systm.to_int(p),))
+}
+lumlan.defin("length",(v:(int),site:(string)),int):{var k:(int)=function("kind",(v,)) if(k==0):{return function("sv",(v,site,)).len()} var n:(int)=systm.read(systm.from_int(function("vp",(v,))),i64) if(k==2):{return n/%2} return n}
+lumlan.defin("at",(v:(int),i:(int),site:(string)),int):{var h:(ptr)=systm.from_int(function("vp",(v,))) var n:(int)=systm.read(h,i64) if(i<0):{i=i+n} if(i<0 OR i>=n):{function("fail",("EXECUTION/INDEX",site,"index out of range",))} return systm.to_int(systm.offset(systm.from_int(systm.read(systm.offset(h,16),i64)),i*16))}
+lumlan.defin("indexv",(v:(int),key:(int),site:(string)),int):{
+    var k:(int)=function("kind",(v,)) if(k==0):{var t:(string)=function("sv",(v,site,)) var i:(int)=function("iv",(key,site,)) if(i<0):{i=i+t.len()} if(i<0 OR i>=t.len()):{function("fail",("EXECUTION/INDEX",site,"index out of range",))} return function("vs",(t[i],))}
+    if(k==2):{for(i:(int)=0,i<function("length",(v,site,))*2,i+=2):{if(function("eqv",(function("at",(v,i,site,)),key,))):{return function("copyv",(function("at",(v,i+1,site,)),0,))}} function("fail",("EXECUTION/INDEX",site,"dictionary key not found",))}
+    return function("copyv",(function("at",(v,function("iv",(key,site,)),site,)),0,))
+}
+lumlan.defin("appendv",(v:(int),item:(int)),VOID):{var h:(ptr)=systm.from_int(function("vp",(v,))) var n:(int)=systm.read(h,i64) var cap:(int)=systm.read(systm.offset(h,8),i64) var data:(ptr)=systm.from_int(systm.read(systm.offset(h,16),i64)) if(n>=cap):{cap=cap*2 data=systm.realloc(data,cap*16) systm.write(systm.offset(h,8),cap,i64) systm.write(systm.offset(h,16),systm.to_int(data),i64)} var dest:(ptr)=systm.offset(data,n*16) systm.memcpy(dest,systm.from_int(item),16) systm.write(systm.offset(dest,1),function("vf",(item,)) BAND 63,byte) systm.write(h,n+1,i64)}
+lumlan.defin("setindex",(v:(int),key:(int),item:(int),site:(string)),VOID):{var k:(int)=function("kind",(v,)) var dest:(int)=0 if(k==1):{dest=function("at",(v,function("iv",(key,site,)),site,))}else(if(k==2)):{for(i:(int)=0,i<function("length",(v,site,))*2,i+=2):{if(function("eqv",(function("at",(v,i,site,)),key,))):{dest=function("at",(v,i+1,site,)) break:<"for">}} if(dest==0):{function("appendv",(v,key,)) function("appendv",(v,item,)) return}}else():{function("fail",("EXECUTION/INDEX",site,"collection is not mutable",))} systm.memcpy(systm.from_int(dest),systm.from_int(item),16) systm.write(systm.offset(systm.from_int(dest),1),function("vf",(item,)) BAND 63,byte)}
+lumlan.defin("arity",(a:(lst),n:(int),site:(string)),VOID):{if(a.len()!=n):{function("fail",("EXECUTION/CALL",site,"wrong number of arguments",))}}
+lumlan.defin("pointer",(v:(int),site:(string)),ptr):{if(function("vid",(v,))!=8 OR function("kind",(v,))!=0):{function("fail",("EXECUTION/NATIVE",site,"expected ptr",))} return systm.from_int(function("vp",(v,)))}
+lumlan.defin("pv",(p:(ptr)),int):{return function("newvalue",(8,32,systm.to_int(p),))}
+lumlan.defin("nativeword",(v:(int),site:(string)),int):{if(function("kind",(v,))!=0):{function("fail",("EXECUTION/NATIVE",site,"scalar native argument required",))} var id:(int)=function("vid",(v,)) if(id==1 OR id==4 OR id==5 OR id==8):{return function("vp",(v,))} function("fail",("EXECUTION/NATIVE",site,"unsupported argument type",)) return 0}
+lumlan.defin("width",(name:(string),site:(string)),int):{if(name=="byte" OR name=="u8" OR name=="i8"):{return 1} if(name=="u16" OR name=="i16"):{return 2} if(name=="u32" OR name=="i32"):{return 4} if(name=="u64" OR name=="i64" OR name=="int" OR name=="ptr"):{return 8} function("fail",("EXECUTION/NATIVE",site,"unknown memory width "+name,)) return 0}
+lumlan.defin("readnative",(p:(ptr),name:(string),site:(string)),int):{var n:(int)=function("width",(name,site,)) if(systm.to_int(p)==0):{function("fail",("EXECUTION/NATIVE",site,"null pointer",))} if(name=="i8"):{return systm.read(p,i8)} if(name=="i16"):{return systm.read(p,i16)} if(name=="i32"):{return systm.read(p,i32)} if(n==1):{return systm.read(p,byte)} if(n==2):{return systm.read(p,u16)} if(n==4):{return systm.read(p,u32)} return systm.read(p,i64)}
+lumlan.defin("writenative",(p:(ptr),v:(int),name:(string),site:(string)),VOID):{var n:(int)=function("width",(name,site,)) if(systm.to_int(p)==0):{function("fail",("EXECUTION/NATIVE",site,"null pointer",))} if(n==1):{systm.write(p,v,byte)}else(if(n==2)):{systm.write(p,v,u16)}else(if(n==4)):{systm.write(p,v,u32)}else():{systm.write(p,v,i64)}}
+lumlan.defin("rawcall",(p:(ptr),a:(lst),site:(string)),int):{
+    if(systm.to_int(p)==0):{function("fail",("EXECUTION/NATIVE",site,"null function pointer",))}
+    if(a.len()==0):{return systm.call(p,(),i64)}
+    if(a.len()==1):{return systm.call(p,(a[0],),i64)}
+    if(a.len()==2):{return systm.call(p,(a[0],a[1],),i64)}
+    if(a.len()==3):{return systm.call(p,(a[0],a[1],a[2],),i64)}
+    if(a.len()==4):{return systm.call(p,(a[0],a[1],a[2],a[3],),i64)}
+    if(a.len()==5):{return systm.call(p,(a[0],a[1],a[2],a[3],a[4],),i64)}
+    if(a.len()==6):{return systm.call(p,(a[0],a[1],a[2],a[3],a[4],a[5],),i64)}
+    if(a.len()==7):{return systm.call(p,(a[0],a[1],a[2],a[3],a[4],a[5],a[6],),i64)}
+    if(a.len()==8):{return systm.call(p,(a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7],),i64)}
+    function("fail",("EXECUTION/NATIVE",site,"native calls currently accept at most eight scalar arguments",)) return 0
+}
+lumlan.defin("nativebuiltin",(name:(string),a:(lst),site:(string)),int):{
+    if(name=="systm.alloc"):{function("arity",(a,1,site,)) var n:(int)=function("iv",(a[0],site,)) if(n<=0):{function("fail",("EXECUTION/NATIVE",site,"invalid allocation size",))} return function("pv",(systm.alloc(n),))}
+    if(name=="systm.calloc"):{function("arity",(a,2,site,)) var n:(int)=function("iv",(a[0],site,)) var z:(int)=function("iv",(a[1],site,)) if(n<=0 OR z<=0 OR n>9223372036854775807/%z):{function("fail",("EXECUTION/NATIVE",site,"invalid allocation size",))} return function("pv",(systm.calloc(n,z),))}
+    if(name=="systm.realloc"):{function("arity",(a,2,site,)) var n:(int)=function("iv",(a[1],site,)) if(n<=0):{function("fail",("EXECUTION/NATIVE",site,"invalid allocation size",))} return function("pv",(systm.realloc(function("pointer",(a[0],site,)),n),))}
+    if(name=="systm.free"):{function("arity",(a,1,site,)) systm.free(function("pointer",(a[0],site,))) return function("newvalue",(0,0,0,))}
+    if(name=="systm.offset"):{function("arity",(a,2,site,)) return function("pv",(systm.offset(function("pointer",(a[0],site,)),function("iv",(a[1],site,))),))}
+    if(name=="systm.from_int"):{function("arity",(a,1,site,)) return function("pv",(systm.from_int(function("iv",(a[0],site,))),))}
+    if(name=="systm.to_int"):{function("arity",(a,1,site,)) return function("vi",(systm.to_int(function("pointer",(a[0],site,))),))}
+    if(name=="systm.address"):{function("arity",(a,1,site,)) return function("pv",(systm.address(function("sv",(a[0],site,))),))}
+    if(name=="systm.cstring"):{function("arity",(a,1,site,)) return function("vs",(systm.cstring(function("pointer",(a[0],site,))),))}
+    if(name=="systm.sizeof"):{function("arity",(a,1,site,)) return function("vi",(function("width",(function("sv",(a[0],site,)),site,)),))}
+    if(name=="systm.read"):{function("arity",(a,2,site,)) return function("vi",(function("readnative",(function("pointer",(a[0],site,)),function("sv",(a[1],site,)),site,)),))}
+    if(name=="systm.write"):{function("arity",(a,3,site,)) function("writenative",(function("pointer",(a[0],site,)),function("iv",(a[1],site,)),function("sv",(a[2],site,)),site,)) return function("newvalue",(0,0,0,))}
+    if(name=="systm.load"):{function("arity",(a,1,site,)) return function("pv",(systm.load(function("sv",(a[0],site,))),))}
+    if(name=="systm.symbol"):{function("arity",(a,2,site,)) return function("pv",(systm.symbol(function("pointer",(a[0],site,)),function("sv",(a[1],site,))),))}
+    if(name=="systm.unload"):{function("arity",(a,1,site,)) systm.unload(function("pointer",(a[0],site,))) return function("newvalue",(0,0,0,))}
+    if(name=="systm.call"):{function("arity",(a,3,site,)) if(function("kind",(a[1],))!=3):{function("fail",("EXECUTION/NATIVE",site,"native call arguments must be a tuple",))} var vals:(lst)=[] for(i:(int)=0,i<function("length",(a[1],site,)),i++):{vals.append(function("nativeword",(function("at",(a[1],i,site,)),site,)))} var ret:(string)=function("sv",(a[2],site,)) if(NOT (ret=="int" OR ret=="i64" OR ret=="u32" OR ret=="ptr" OR ret=="string" OR ret=="VOID")):{function("fail",("EXECUTION/NATIVE",site,"unsupported return ABI "+ret,))} var result:(int)=function("rawcall",(function("pointer",(a[0],site,)),vals,site,)) if(ret=="VOID"):{return function("newvalue",(0,0,0,))} if(ret=="ptr"):{return function("pv",(systm.from_int(result),))} if(ret=="string"):{return function("vs",(systm.cstring(systm.from_int(result)),))} if(ret=="u32"):{result=result BAND 4294967295} return function("vi",(result,))}
+    if(name=="systm.memcpy" OR name=="systm.memmove" OR name=="systm.memcmp"):{function("arity",(a,3,site,)) var p:(ptr)=function("pointer",(a[0],site,)) var q:(ptr)=function("pointer",(a[1],site,)) var n:(int)=function("iv",(a[2],site,)) if(n<0):{function("fail",("EXECUTION/NATIVE",site,"negative size",))} if(name=="systm.memcpy"):{return function("pv",(systm.memcpy(p,q,n),))} if(name=="systm.memmove"):{return function("pv",(systm.memmove(p,q,n),))} return function("vi",(systm.memcmp(p,q,n),))}
+    if(name=="systm.memset"):{function("arity",(a,3,site,)) var n:(int)=function("iv",(a[2],site,)) if(n<0):{function("fail",("EXECUTION/NATIVE",site,"negative size",))} return function("pv",(systm.memset(function("pointer",(a[0],site,)),function("iv",(a[1],site,)),n),))}
+    function("fail",("EXECUTION/NATIVE",site,"unknown intrinsic "+name,)) return 0
+}
+lumlan.defin("builtin",(name:(string),a:(lst),site:(string)),int):{
+    if(name=="lumlan.cprint"):{for(v:(int) in a):{lumlan.cprint(function("show",(v,)))} return function("newvalue",(0,0,0,))}
+    if(name=="assert"):{function("arity",(a,1,site,)) if(NOT function("bv",(a[0],site,))):{function("fail",("EXECUTION/ASSERT",site,"assertion failed",))} return function("newvalue",(0,0,0,))}
+    if(name=="exit"):{if(a.len()==0):{exit(0)} function("arity",(a,1,site,)) exit(function("iv",(a[0],site,)))}
+    if(name==".len"):{function("arity",(a,1,site,)) return function("vi",(function("length",(a[0],site,)),))}
+    if(name==".append"):{function("arity",(a,2,site,)) if(function("kind",(a[0],))!=1):{function("fail",("EXECUTION/TYPE",site,"append requires lst",))} function("appendv",(a[0],a[1],)) return function("newvalue",(0,0,0,))}
+    if(name==".add"):{function("arity",(a,3,site,)) if(function("kind",(a[0],))!=2):{function("fail",("EXECUTION/TYPE",site,"add requires dct",))} function("setindex",(a[0],a[1],a[2],site,)) return function("newvalue",(0,0,0,))}
+    if(name=="filemgr.read"):{function("arity",(a,1,site,)) var path:(string)=function("sv",(a[0],site,)) if(NOT filemgr.exists(path)):{function("fail",("EXECUTION/IO",site,"file not found "+path,))} return function("vs",(filemgr.read(path),))}
+    if(name=="filemgr.exists"):{function("arity",(a,1,site,)) return function("vb",(filemgr.exists(function("sv",(a[0],site,))),))}
+    if(name=="systm.argc"):{function("arity",(a,0,site,)) return function("vi",(systm.argc(),))}
+    if(name=="systm.argv"):{function("arity",(a,1,site,)) var i:(int)=function("iv",(a[0],site,)) if(i<0 OR i>=systm.argc()):{function("fail",("EXECUTION/ARGUMENT",site,"argv out of range",))} return function("vs",(systm.argv(i),))}
+    if(name.len()>=6 AND name[0:6]=="systm."):{return function("nativebuiltin",(name,a,site,))} function("fail",("EXECUTION/CALL",site,"unsupported builtin "+name,)) return 0
+}
+lumlan.defin("unary",(op:(string),v:(int),site:(string)),int):{if(op=="NOT" OR op=="!"):{return function("vb",(NOT function("bv",(v,site,)),))} if(op=="BNOT"):{return function("vi",(BNOT function("iv",(v,site,)),))} return function("binary",(function("vi",(0,)),v,"-",site,))}

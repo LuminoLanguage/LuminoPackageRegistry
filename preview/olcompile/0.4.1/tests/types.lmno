@@ -1,0 +1,9 @@
+addm //lumlan//
+lumlan.init()
+var a:(any)=FALSE
+var b:(const any)=3
+var c:(bool)=a
+a=10
+assert(a==10)
+assert(NOT c)
+if(c):{lumlan.cprint("wrong")}else():{lumlan.cprint(a," ",b," ",c,"\n")}

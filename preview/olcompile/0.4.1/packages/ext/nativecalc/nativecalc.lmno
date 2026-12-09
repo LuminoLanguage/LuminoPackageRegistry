@@ -1,0 +1,12 @@
+^ Source wrapper for a native DLL; not the final lmpkg-3 ABI. ^
+addm //lumlan//
+addm //systm//
+lumlan.init()
+systm.init()
+lumlan.defin("square",(x:(int)),int):{
+    var lib:(ptr)=systm.load("./packages/ext/nativecalc/nativecalc.dll")
+    var f:(ptr)=systm.symbol(lib,"calc_square")
+    var result:(int)=systm.call(f,(x,),i64)
+    systm.unload(lib)
+    return result
+}

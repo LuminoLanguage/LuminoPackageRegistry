@@ -1,0 +1,10 @@
+addm //lumlan//
+lumlan.init()
+var a:(lst)=[1,"hello",TRUE,[5,6]]
+var b:(dct)={"k":a,"n":42}
+var t:(tuple)=("x",7)
+lumlan.cprint(a[1]," ",b["n"]," ",t[1]," ",a[3][0]," ",a.len()," ",b.len(),"\n")
+var x:(const any)=a[2]
+var y:(any)=x
+y=17
+lumlan.cprint(y,"\n")

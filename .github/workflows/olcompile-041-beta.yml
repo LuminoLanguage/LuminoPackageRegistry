@@ -1,0 +1,82 @@
+name: Validate olcompile 0.4.1 Beta and register preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'preview/olcompile/0.4.1/**'
+      - '.github/workflows/olcompile-041-beta.yml'
+      - 'tools/test_olcompile_041_beta.py'
+      - 'tools/register_olcompile_041_beta.py'
+permissions:
+  contents: read
+concurrency:
+  group: olcompile-041-beta
+  cancel-in-progress: false
+jobs:
+  windows-validation:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: JJCookieLabs-Group/LuminoLanguage
+          ref: 918c3c96c83960cc71ae62e58e13dc176521b48d
+          path: engine
+          persist-credentials: false
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-binutils
+            mingw-w64-ucrt-x86_64-boost
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+      - name: Build CLumino 2.4.51
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          cd engine
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2
+          ctest --test-dir build --output-on-failure
+          cmake --install build --prefix dist
+      - name: Test actual LPM package and Windows executables
+        shell: pwsh
+        run: |
+          python tools/test_olcompile_041_beta.py
+          if ($LASTEXITCODE -ne 0) { throw 'olcompile 0.4.1 validation failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: olcompile-041-beta-verified
+          path: verified-041.json
+          if-no-files-found: error
+  register:
+    needs: windows-validation
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: olcompile-041-beta-verified
+      - run: python3 tools/register_olcompile_041_beta.py
+      - name: Register immutable opt-in beta
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- registry.json packages/olcompile/0.4.1.lmpkg
+          if ! git diff --cached --quiet; then
+            git commit -m 'Register verified olcompile 0.4.1 Beta (opt-in)'
+            git push origin HEAD:main
+          fi

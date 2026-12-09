@@ -1,0 +1,182 @@
+[
+  {
+    "name": "demo",
+    "output": "sum = 45\n42\nany = TRUE\nHello from the new Lumino!\n",
+    "exit": 0,
+    "compile": true
+  },
+  {
+    "name": "hello",
+    "output": "Hello World!\n",
+    "exit": 0,
+    "compile": true
+  },
+  {
+    "name": "math",
+    "output": "14\n",
+    "exit": 0,
+    "compile": true
+  },
+  {
+    "name": "types",
+    "output": "10 3 FALSE\n",
+    "exit": 0,
+    "compile": true
+  },
+  {
+    "name": "nested",
+    "output": "4\n",
+    "exit": 0,
+    "compile": true
+  },
+  {
+    "name": "escapes",
+    "output": "a\n\t\"b\"\\\n",
+    "exit": 0,
+    "compile": true
+  },
+  {
+    "name": "const",
+    "output": "[L041/EXECUTION/CONST]",
+    "exit": 2,
+    "compile": true
+  },
+  {
+    "name": "bad_type",
+    "output": "[L041/EXECUTION/TYPE]",
+    "exit": 2,
+    "compile": true
+  },
+  {
+    "name": "bad_expr",
+    "output": "[L041/EXECUTION/TYPE]",
+    "exit": 2,
+    "compile": true
+  },
+  {
+    "name": "unknown",
+    "output": "[L041/COMPILATION/SYMBOLS]",
+    "exit": 2,
+    "compile": false
+  },
+  {
+    "name": "zero",
+    "output": "division by zero",
+    "exit": 2,
+    "compile": true
+  },
+  {
+    "name": "overflow",
+    "output": "9223372036854775808\n",
+    "exit": 0,
+    "compile": true
+  },
+  {
+    "name": "unclosed",
+    "output": "[L041/COMPILATION/PARSER]",
+    "exit": 2,
+    "compile": false
+  },
+  {
+    "name": "unsupported",
+    "output": "unsupported type float",
+    "exit": 2,
+    "compile": false
+  },
+  {
+    "name": "modules",
+    "output": "26 50\n",
+    "exit": 0,
+    "compile": true
+  },
+  {
+    "name": "collections",
+    "output": "hello 42 7 5 4 2\n17\n",
+    "exit": 0,
+    "compile": true
+  },
+  {
+    "name": "native",
+    "output": "42 255\nDLL OK\n",
+    "exit": 0,
+    "compile": true
+  },
+  {
+    "name": "dll_module",
+    "output": "81\n",
+    "exit": 0,
+    "compile": true
+  },
+  {
+    "name": "tmp_scope",
+    "output": "11\n5\n2\n",
+    "exit": 0,
+    "compile": true
+  },
+  {
+    "name": "tmp_expired",
+    "output": "undefined variable temporary",
+    "exit": 2,
+    "compile": false
+  },
+  {
+    "name": "for_loops",
+    "output": "8\n14\n1\n",
+    "exit": 0,
+    "compile": true
+  },
+  {
+    "name": "collection_mutation",
+    "output": "TRUE 12 9\nchanged TRUE TRUE 3\n",
+    "exit": 0,
+    "compile": true
+  },
+  {
+    "name": "else_chain",
+    "output": "two\n",
+    "exit": 0,
+    "compile": true
+  },
+  {
+    "name": "native_wide",
+    "output": "91\n-2 65534 4\n",
+    "exit": 0,
+    "compile": true
+  },
+  {
+    "name": "trace_error",
+    "output": "Call stack:",
+    "exit": 2,
+    "compile": true
+  },
+  {
+    "name": "integer_bounds",
+    "output": "-9223372036854775808 -9223372036854775807 6 -6 -6\n",
+    "exit": 0,
+    "compile": true
+  },
+  {
+    "name": "bigint",
+    "output": "-2357463348577042713303023243739950769995\n-2357463348577042713176648826630892457927\n148961528266196263013884924041612308508961987178255481790674\n37309186503192402634\n-55143483832683020405\n-3638834358596640567097540069879505834987\n-3638834358596640566921685094402179259283\n319953563448532802969228441100427318845161772545189382904020\n41384491382398272071\n-59228756252357365643\n-5614534884601365245116881092609420759507\n-5614534884601365245154924771302691725663\n-106798780580967760855247903897299659501700932931189030476630\n-295162564581034835016\n18394204961133616663\n3427851584846207432150989010434770367261\n3427851584846207432221082556347029392827\n-120135136221413752651968155805730161160474243910402864602452\n-97807909137228927175\n-23421343175638697981\n2451467129770259413106328224341815506466\n2451467129770259413202115042134535792542\n-117409117642073407433860739256386349480285169943573993753152\n-51185897731254806533\n-7810897906721217750\n-1257281618388530096330982934343781505993\n-1257281618388530096381855741511337278239\n-31980722663796067552711179276634570981007420382013352006268\n-49428434890471850978\n3928994044350786178\n-8886033852636958959935550019413577773181\n-8886033852636958960084655512406703979819\n-662478229175521177621155221598255640622366824127314719103500\n-119191233994935477214\n60277372643911396766\n-9654524378348304233816653671390741697392\n-9654524378348304233740643916488996806244\n366919015845587782883038777299440677020339556654987305553532\n254033824759160578419\n-36017779792932784312\n4177731129331282038296164481842002406778\n4177731129331282038252937968506118278814\n90294375187888460788817977998068278075846406350574684773672\n193294846469292888146\n12390756860958985424\n8479106144820332083262245372575845007753\n8479106144820332083400153556612041151713\n-584669065341161975279589868563592899852631260765030713181340\n-122967410586667706905\n-16931983314289942167\n",
+    "exit": 0,
+    "compile": true
+  },
+  {
+    "name": "short_circuit",
+    "output": "FALSE TRUE\n",
+    "exit": 0,
+    "compile": true
+  },
+  {
+    "name": "mixed_native",
+    "output": "changed TRUE ok\n",
+    "exit": 0,
+    "compile": true
+  },
+  {
+    "name": "recursion",
+    "output": "3628800 TRUE FALSE\n",
+    "exit": 0,
+    "compile": true
+  }
+]

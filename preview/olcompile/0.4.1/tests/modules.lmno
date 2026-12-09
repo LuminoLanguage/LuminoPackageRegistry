@@ -1,0 +1,7 @@
+addm //lumlan//
+addm //calculator// as //c//
+addm //doublecalc//
+lumlan.init()
+c.init()
+doublecalc.init()
+lumlan.cprint(c.plus_square(5)," ",doublecalc.double_square(5),"\n")

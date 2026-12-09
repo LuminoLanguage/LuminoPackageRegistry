@@ -1,0 +1,4 @@
+addm //lumlan//
+lumlan.init()
+^ comment ^
+lumlan.cprint("a\n\t\"b\"\\","\n")

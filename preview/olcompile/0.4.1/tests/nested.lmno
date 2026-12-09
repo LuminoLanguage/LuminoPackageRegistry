@@ -1,0 +1,6 @@
+addm //lumlan//
+lumlan.init()
+var i:(int)=0
+var total:(int)=0
+while(i<5):{if(i%2==0):{total+=i}else():{total-=1} i++}
+lumlan.cprint(total,"\n")

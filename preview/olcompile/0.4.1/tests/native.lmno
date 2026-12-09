@@ -1,0 +1,14 @@
+addm //lumlan//
+addm //systm//
+lumlan.init()
+systm.init()
+var p:(ptr)=systm.calloc(1,16)
+systm.write(p,42,i64)
+systm.write(systm.offset(p,8),255,byte)
+lumlan.cprint(systm.read(p,i64)," ",systm.read(systm.offset(p,8),byte),"\n")
+systm.free(p)
+var dll:(ptr)=systm.load("kernel32.dll")
+var f:(ptr)=systm.symbol(dll,"GetCurrentProcessId")
+assert(systm.call(f,(),u32)>0)
+systm.unload(dll)
+lumlan.cprint("DLL OK\n")

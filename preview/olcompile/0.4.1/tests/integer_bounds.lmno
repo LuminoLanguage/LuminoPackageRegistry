@@ -1,0 +1,4 @@
+addm //lumlan//
+lumlan.init()
+var x:(int)=-9223372036854775808
+lumlan.cprint(x," ",x+1," ",-2*-3," ",-2*3," ",3*-2,"\n")

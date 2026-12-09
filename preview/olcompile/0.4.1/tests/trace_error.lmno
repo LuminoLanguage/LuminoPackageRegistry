@@ -1,0 +1,7 @@
+addm //lumlan//
+lumlan.init()
+lumlan.defin("inner",(),int):{
+    return 7/%0
+}
+lumlan.defin("outer",(),int):{return function("inner",())}
+lumlan.cprint(function("outer",()))

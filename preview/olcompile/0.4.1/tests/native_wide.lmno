@@ -1,0 +1,12 @@
+addm //lumlan//
+addm //systm//
+lumlan.init()
+systm.init()
+var dll:(ptr)=systm.load("./packages/ext/nativecalc/nativecalc.dll")
+var f:(ptr)=systm.symbol(dll,"calc_sum6")
+lumlan.cprint(systm.call(f,(1,2,3,4,5,6),i64),"\n")
+systm.unload(dll)
+var p:(ptr)=systm.calloc(1,8)
+systm.write(p,-2,i16)
+lumlan.cprint(systm.read(p,i16)," ",systm.read(p,u16)," ",systm.sizeof(u32),"\n")
+systm.free(p)

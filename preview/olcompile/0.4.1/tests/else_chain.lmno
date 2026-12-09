@@ -1,0 +1,4 @@
+addm //lumlan//
+lumlan.init()
+var x:(int)=2
+if(x==1):{lumlan.cprint("one")}else(if(x==2)):{lumlan.cprint("two\n")}else(if(1/%0==0)):{lumlan.cprint("bad")}else():{lumlan.cprint("bad")}

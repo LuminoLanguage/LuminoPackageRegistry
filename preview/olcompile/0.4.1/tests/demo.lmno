@@ -1,0 +1,17 @@
+addm //lumlan//
+lumlan.init()
+var x:(int)=0
+var total:(int)=0
+while(x<10):{
+    total+=x
+    x++
+}
+assert(total==45)
+var answer:(const int)=42
+var value:(any)=answer
+lumlan.cprint("sum = ",total,"\n",value,"\n")
+value=TRUE
+if(value):{lumlan.cprint("any = ",value,"\n")}else():{lumlan.cprint("wrong\n")}
+assert(-7/%3==-3)
+assert(-7%3==2)
+lumlan.cprint("Hello from the new Lumino!\n")

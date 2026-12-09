@@ -1,0 +1,6 @@
+addm //lumlan//
+lumlan.init()
+lumlan.defin("fact",(n:(int)),int):{if(n<=1):{return 1} return n*function("fact",(n-1,))}
+lumlan.defin("even",(n:(int)),bool):{if(n==0):{return TRUE} return function("odd",(n-1,))}
+lumlan.defin("odd",(n:(int)),bool):{if(n==0):{return FALSE} return function("even",(n-1,))}
+lumlan.cprint(function("fact",(10,))," ",function("even",(20,))," ",function("odd",(20,)),"\n")

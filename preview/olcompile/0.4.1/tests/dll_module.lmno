@@ -1,0 +1,5 @@
+addm //lumlan//
+addm //nativecalc//
+lumlan.init()
+nativecalc.init()
+lumlan.cprint(nativecalc.square(9),"\n")

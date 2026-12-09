@@ -1,0 +1,15 @@
+addm //lumlan//
+lumlan.init()
+var x:(int)=5
+if(TRUE):{
+    var x:(tmp int)=10
+    x++
+    lumlan.cprint(x,"\n")
+}
+lumlan.cprint(x,"\n")
+lumlan.defin("build",(),lst):{
+    var local:(tmp lst)=[1,2]
+    return local
+}
+var vals:(lst)=function("build",())
+lumlan.cprint(vals[1],"\n")

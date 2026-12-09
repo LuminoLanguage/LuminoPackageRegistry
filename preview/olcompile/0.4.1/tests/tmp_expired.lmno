@@ -1,0 +1,4 @@
+addm //lumlan//
+lumlan.init()
+if(TRUE):{var temporary:(tmp int)=10}
+lumlan.cprint(temporary)

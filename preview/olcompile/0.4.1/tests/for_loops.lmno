@@ -1,0 +1,18 @@
+addm //lumlan//
+lumlan.init()
+var sum:(int)=0
+for(i:(int)=0,i<10,i++):{
+    if(i==2):{continue:<"for">}
+    if(i==5):{break:<"for">}
+    sum+=i
+}
+lumlan.cprint(sum,"\n")
+var values:(lst)=[1,2,3]
+for(v:(int) in values):{sum+=v}
+lumlan.cprint(sum,"\n")
+var x:(int)=0
+while(x<3):{
+    x++
+    for(j:(int)=0,j<5,j++):{if(j==2):{break:<"while">}}
+}
+lumlan.cprint(x,"\n")

@@ -1,0 +1,4 @@
+addm //lumlan//
+lumlan.init()
+lumlan.defin("square",(x:(int)),int):{return x*x}
+lumlan.defin("plus_square",(x:(int)),int):{return function("square",(x,))+1}
