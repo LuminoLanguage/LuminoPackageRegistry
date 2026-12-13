@@ -1,0 +1,94 @@
+name: Validate and publish OLCompile 0.5.0
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'preview/olcompile/0.5.0/**'
+      - 'tools/publish_olcompile_050.py'
+      - '.github/workflows/olcompile-050.yml'
+permissions:
+  contents: read
+concurrency:
+  group: olcompile-050
+  cancel-in-progress: false
+jobs:
+  windows-validation:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: JJCookieLabs-Group/LuminoLanguage
+          ref: 82672f4e4688ee041e604c45c2f466185a5ed8bf
+          path: engine
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.2'
+          cache: false
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-binutils
+            mingw-w64-ucrt-x86_64-boost
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+      - name: Build pinned Lumino 2.4.56
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          cd engine
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2
+          ctest --test-dir build --output-on-failure
+          cmake --install build --prefix dist
+      - name: Build original OLCompile and validate real LPM package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          go vet preview/olcompile/0.5.0/main.go
+          if ($LASTEXITCODE -ne 0) { throw 'go vet failed' }
+          go build -trimpath -ldflags="-s -w" -o OLCompile.exe preview/olcompile/0.5.0/main.go
+          if ($LASTEXITCODE -ne 0) { throw 'go build failed' }
+          python tools/publish_olcompile_050.py validate OLCompile.exe engine/dist verified-050
+          if ($LASTEXITCODE -ne 0) { throw 'validation failed' }
+          $goroot = go env GOROOT
+          Copy-Item "$goroot/LICENSE" verified-050/Go-LICENSE.txt
+          Copy-Item "$goroot/PATENTS" verified-050/Go-PATENTS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: olcompile-0.5.0-verified-windows-x64
+          path: verified-050/
+          if-no-files-found: error
+  register:
+    needs: windows-validation
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: olcompile-0.5.0-verified-windows-x64
+          path: verified-050
+      - run: python3 tools/publish_olcompile_050.py register verified-050
+      - name: Publish immutable package
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- registry.json packages/olcompile/0.5.0.lmpkg
+          if ! git diff --cached --quiet; then
+            git commit -m 'Register verified OLCompile 0.5.0 packager'
+            git push origin HEAD:main
+          fi
