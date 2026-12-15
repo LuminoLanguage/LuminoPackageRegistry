@@ -89,6 +89,15 @@
           "sha256": "baefe5e90dddbcf398ed65137a68ca80d77fc6bf5d2f050d2e11d056cc9df725"
         }
       }
+    },
+    "LuminoDataBase": {
+      "description": "Experimental pure Lumino binary database (.lmdb); requires Lumino 2.4.56 or compatible runtime",
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "sha256": "d5481204af508dd8efd185600c68059cb1f678bae824f64d68180bc91ec297f1"
+        }
+      }
     }
   }
 }
