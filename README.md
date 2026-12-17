@@ -47,4 +47,4 @@ The [OLCompile 0.5.0 preview](preview/olcompile/0.5.0/README.md) replaces the ex
 
 ## ResSys (experimental source package)
 
-[ResSys 1.0.0](packages/ResSys/README.md) is a pure Lumino cooperative resource controller targeting 2.5.0. Install with `lpm install ResSys`. This package is not part of the six verified packages above; runtime testing is pending.
+[ResSys 1.0.1](packages/ResSys/README.md) is a pure Lumino cooperative resource controller and scheduler targeting 2.5.0. Install with `lpm install ResSys`. This package is not part of the six verified packages above; runtime testing is pending.

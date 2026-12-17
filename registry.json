@@ -114,11 +114,14 @@
       }
     },
     "ResSys": {
-      "description": "Experimental pure Lumino cooperative resource controller using rescon; targets Lumino 2.5.0",
-      "latest": "1.0.0",
+      "description": "Experimental pure Lumino cooperative resource controller and scheduler using rescon; targets Lumino 2.5.0",
+      "latest": "1.0.1",
       "versions": {
         "1.0.0": {
           "sha256": "fbe83e1fcce20d1b5ca6be04e9159ad0ecc403203fced1a58f82ae409b355ae2"
+        },
+        "1.0.1": {
+          "sha256": "b7fd9ca1b68ce122695e9a84094742da0f8d843f5b2eb47eef513586f3df9a4d"
         }
       }
     }
