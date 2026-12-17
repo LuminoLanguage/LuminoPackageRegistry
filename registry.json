@@ -112,6 +112,15 @@
           "sha256": "d5481204af508dd8efd185600c68059cb1f678bae824f64d68180bc91ec297f1"
         }
       }
+    },
+    "ResSys": {
+      "description": "Experimental pure Lumino cooperative resource controller using rescon; targets Lumino 2.5.0",
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "sha256": "fbe83e1fcce20d1b5ca6be04e9159ad0ecc403203fced1a58f82ae409b355ae2"
+        }
+      }
     }
   }
 }

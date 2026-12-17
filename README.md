@@ -44,3 +44,7 @@ For manual source-package publication: add `packages/NAME/VERSION.lmpkg`, update
 ## OLCompile standalone packager
 
 The [OLCompile 0.5.0 preview](preview/olcompile/0.5.0/README.md) replaces the experimental AOT approach with standalone EXE packaging. Verified with Lumino 2.4.56 and 2.5.0 (Windows x64). Historical versions remain unchanged.
+
+## ResSys (experimental source package)
+
+[ResSys 1.0.0](packages/ResSys/README.md) is a pure Lumino cooperative resource controller targeting 2.5.0. Install with `lpm install ResSys`. This package is not part of the six verified packages above; runtime testing is pending.

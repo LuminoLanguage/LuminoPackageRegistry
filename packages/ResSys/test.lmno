@@ -1,0 +1,24 @@
+addm //lumlan, ResSys//
+#[lumlan, ResSys]#.init()
+
+lumlan.defin("work",(),return:(VOID)):{
+    assert(ResSys.getActive({"fname":"work"}).len()==1)
+    ResSys.check("work")
+}
+
+assert(ResSys.convert("GiB",2)==2147483648)
+assert(ResSys.convert("MB",2)==2000000)
+assert(ResSys.getActive({}).len()==0)
+ResSys.limit({"time":10},"work",lambda():function("work",()))
+assert(ResSys.getActive({}).len()==0)
+
+var caught:(bool)=FALSE
+try:{
+    ResSys.limit({"memory":0},"work",lambda():function("work",()))
+}
+except(ResSysError):{
+    caught=TRUE
+}
+assert(caught)
+assert(ResSys.getActive({}).len()==0)
+lumlan.cprint("ResSys smoke test passed\n")
