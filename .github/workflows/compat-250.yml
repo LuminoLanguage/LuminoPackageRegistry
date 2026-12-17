@@ -1,0 +1,84 @@
+name: Lumino 2.5.0 package compatibility
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/compat-250.yml'
+      - 'tools/compat_250.py'
+permissions:
+  contents: read
+concurrency:
+  group: lumino-registry-250
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: JJCookieLabs-Group/LuminoLanguage
+          ref: 880e42a433f69b92684608250d1cbb148c1b4d8a
+          path: engine
+          persist-credentials: false
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-binutils
+            mingw-w64-ucrt-x86_64-boost
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+      - name: Build exact stable sources and native modules
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          cd engine
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+          cmake --build build --parallel 1
+          cmake --install build --prefix dist
+          g++ -std=c++23 -O2 -shared -I. modules/LGUI/LGUI.cpp -o dist/native-build/LGUI.dll -lcomctl32 -lcomdlg32 -lgdi32 -luser32 -lws2_32 -lmswsock
+      - name: Verify registry packages through LPM and run compatibility tests
+        shell: pwsh
+        run: |
+          python tools/compat_250.py validate engine verified-250
+          if ($LASTEXITCODE -ne 0) { throw 'Compatibility validation infrastructure failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compatibility-250-verified
+          path: verified-250/
+          if-no-files-found: error
+  register:
+    needs: audit
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: compatibility-250-verified
+          path: verified-250
+      - name: Add only verified immutable versions and report
+        run: python3 tools/compat_250.py register verified-250
+      - name: Commit verified packages
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- registry.json packages compat-250/report.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish native modules verified for Lumino 2.5.0'
+            git push origin HEAD:main
+          fi
+      - name: Report any unresolved compatibility failures
+        run: python3 -c 'import json,sys;r=json.load(open("verified-250/report.json"));print(json.dumps(r,indent=2));sys.exit(0 if all(p["status"]=="verified" for p in r["packages"].values()) else 1)'
