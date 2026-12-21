@@ -124,6 +124,15 @@
           "sha256": "b7fd9ca1b68ce122695e9a84094742da0f8d843f5b2eb47eef513586f3df9a4d"
         }
       }
+    },
+    "csv": {
+      "description": "Pure Lumino CSV parser and writer for Lumino 2.5.0",
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "sha256": "45cd01ba77b8587f866c2d387cfeec0df581ca048cb8ffbf80c00bdc521b6ede"
+        }
+      }
     }
   }
 }
