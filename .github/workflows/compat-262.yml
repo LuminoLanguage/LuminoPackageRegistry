@@ -1,0 +1,168 @@
+name: Validate and publish Lumino 2.6.2 compatibility packages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/compat-262.yml'
+      - 'compat-262/**'
+permissions:
+  contents: read
+concurrency:
+  group: lpr-compat-262
+  cancel-in-progress: false
+env:
+  ENGINE: 7acafe739ed8aed7c7ded4bdec617d6d4e97d5d1
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux-x64
+            exe: ''
+            dll: '.so'
+          - os: windows-latest
+            platform: windows-x64
+            exe: '.exe'
+            dll: '.dll'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: JJCookieLabs-Group/LuminoLanguage
+          ref: ${{ env.ENGINE }}
+          path: engine
+          persist-credentials: false
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y libboost-dev libcurl4-openssl-dev libssl-dev ninja-build
+          cmake -S engine -B engine/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build engine/build --parallel 1 --target lumino lpm lumWebsite
+          cmake --install engine/build --prefix engine/dist
+      - if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-binutils
+            mingw-w64-ucrt-x86_64-boost
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+      - if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          cmake -S engine -B engine/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build engine/build --parallel 1 --target lumino lpm lumWebsite
+          cmake --install engine/build --prefix engine/dist
+      - name: Validate strict routed source variants
+        id: source
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          python compat-262/migrate.py source-stage
+          python compat-262/source-tests.py engine/dist/lumino${{ matrix.exe }} engine/dist/lpm${{ matrix.exe }} source-stage
+          python tests/test_versioned_packages.py engine/dist/lpm${{ matrix.exe }} engine/dist/lumino${{ matrix.exe }}
+      - if: steps.source.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-262-${{ matrix.platform }}
+          path: source-stage/
+          if-no-files-found: error
+      - name: Validate and package the native web module
+        id: web
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          python compat-262/native-test.py engine/dist/lumino${{ matrix.exe }} engine/dist/lpm${{ matrix.exe }} engine/dist/native-build/lumWebsite${{ matrix.dll }} engine native-stage
+      - if: steps.web.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-262-${{ matrix.platform }}
+          path: native-stage/
+          if-no-files-found: error
+      - name: Validate existing native package archives without republishing
+        id: existing
+        continue-on-error: true
+        run: python compat-262/existing-native.py engine/dist/lumino${{ matrix.exe }} engine/dist/lpm${{ matrix.exe }} existing-stage
+      - name: Summarize validation outcomes
+        if: always()
+        shell: bash
+        run: |
+          echo "Source: ${{ steps.source.outcome }}; website: ${{ steps.web.outcome }}; existing native: ${{ steps.existing.outcome }}"
+          test "${{ steps.source.outcome }}" = success
+          test "${{ steps.web.outcome }}" = success
+          test "${{ steps.existing.outcome }}" = success
+  publish:
+    needs: validate
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: sl
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: source-262-linux-x64
+          path: sl
+      - id: sw
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: source-262-windows-x64
+          path: sw
+      - id: nl
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: website-262-linux-x64
+          path: nl
+      - id: nw
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: website-262-windows-x64
+          path: nw
+      - name: Register only artifacts validated on both platforms
+        run: |
+          set -euo pipefail
+          source_ok=no
+          native_ok=no
+          if test "${{ steps.sl.outcome }}" = success && test "${{ steps.sw.outcome }}" = success; then
+            diff -qr sl sw
+            source_ok=yes
+          fi
+          if test "${{ steps.nl.outcome }}" = success && test "${{ steps.nw.outcome }}" = success; then
+            mkdir native-stage
+            cp nl/*.lmpkg nw/*.lmpkg native-stage/
+            native_ok=yes
+          fi
+          if test "$source_ok" = no && test "$native_ok" = no; then echo 'No validated artifact set'; exit 1; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          published=no
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            if test "$source_ok" = yes; then python compat-262/register.py . sl source; fi
+            if test "$native_ok" = yes; then python compat-262/register.py . native-stage native; fi
+            git add registry.json README.md packages
+            if git diff --cached --quiet; then published=yes; break; fi
+            git commit -m 'Publish tested compatibility variants for Lumino 2.6.2'
+            if git push origin HEAD:main; then published=yes; break; fi
+          done
+          test "$published" = yes
+          test "$source_ok" = yes
+          test "$native_ok" = yes
