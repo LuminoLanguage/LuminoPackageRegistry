@@ -38,9 +38,19 @@
               "sha256": "860e87fad11f625deea3f647150b59b4509495d3b0682a7a3e40c5640136dcb0"
             }
           }
+        },
+        "1.3.0": {
+          "platforms": {
+            "linux-x64": {
+              "sha256": "f12f2d4f79867866de9116bc0cb332bff455b4d34fae82b5e5e332a14bec150f"
+            },
+            "windows-x64": {
+              "sha256": "aeaf23077d9184e802ac521c94cffd9e0ebd60ced3ed00888f84089e96bfc84c"
+            }
+          }
         }
       },
-      "version_manifest_sha256": "8a54b32345e159f61d9590c8b455d920c6ff2a785e4763d1110f3ff2decc11fa"
+      "version_manifest_sha256": "287c12536cdf78fc82d5f032e4ce0669efaa299223d17c256c55de3cccf6b1b2"
     },
     "json": {
       "description": "JSON module for Lumino 2.3-dev3 with string conversions",
