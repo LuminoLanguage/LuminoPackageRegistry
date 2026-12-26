@@ -10,7 +10,7 @@ permissions:
   contents: read
 concurrency:
   group: publish-jjc1-1.0.0
-  cancel-in-progress: false
+  cancel-in-progress: true
 env:
   ENGINE: 0011b9374b84088239b3b1d90d986d1213b8c69d
   SRC: preview/jjc1/1.0.0
@@ -121,7 +121,8 @@ jobs:
           test "$(cat windows-stage/ENGINE.txt)" = "$ENGINE"
           cmp linux-stage/jjc1-1.0.0.lmpkg windows-stage/jjc1-1.0.0.lmpkg
           mkdir staging
-          cp linux-stage/*.lmpkg windows-stage/*.lmpkg staging/
+          cp linux-stage/*.lmpkg staging/
+          cp windows-stage/JJC1Core-1.0.0-windows-x64.lmpkg windows-stage/LGUI-1.4.0-windows-x64.lmpkg windows-stage/jjc1gui-1.0.0.lmpkg staging/
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           # Fast-forward only. On a concurrent registry update, revalidate from the latest main.
