@@ -60,7 +60,7 @@
           "sha256": "1f10144c1027cea84ee27ecfe8f1f025b7d2c0f5de20648eec718ceafbe1dc86"
         }
       },
-      "version_manifest_sha256": "87bb312cae53558a172353d6025678bd2fb0e38a9e4b050f7d28c51ce95d9942"
+      "version_manifest_sha256": "ca6ae6d1ef7f96b0f955dc731cb04e6ea7748430165d682f187dbe497d17a086"
     },
     "LGUI": {
       "description": "Native Win32 graphical user interfaces for Lumino 2.5.0; older ABI versions remain available",
@@ -124,7 +124,7 @@
           "sha256": "baefe5e90dddbcf398ed65137a68ca80d77fc6bf5d2f050d2e11d056cc9df725"
         }
       },
-      "version_manifest_sha256": "2637e1285298e440c25e85066b7bce4e5d8ff2adc9f04116330e9595a07763f0"
+      "version_manifest_sha256": "b2c3ded4b3ef9fd1019eaa1c5a5bceb95b43a2d7b6c4328ce213f9db2bc71c1b"
     },
     "LuminoDataBase": {
       "description": "Experimental pure Lumino binary database (.lmdb); requires Lumino 2.4.56 or compatible runtime",
@@ -134,7 +134,7 @@
           "sha256": "d5481204af508dd8efd185600c68059cb1f678bae824f64d68180bc91ec297f1"
         }
       },
-      "version_manifest_sha256": "f9014c05de1db0578db4825de7ee3eab6821d898e55c2a24d9e2edf622220e25"
+      "version_manifest_sha256": "3963a94f034728648a2ae4c236f6dc53aedf15023bbb26ce85be069705987a3c"
     },
     "ResSys": {
       "description": "Experimental pure Lumino cooperative resource controller and scheduler using rescon; targets Lumino 2.5.0",
@@ -147,7 +147,7 @@
           "sha256": "b7fd9ca1b68ce122695e9a84094742da0f8d843f5b2eb47eef513586f3df9a4d"
         }
       },
-      "version_manifest_sha256": "7ecd267507c96ec76cde02fe6cff98dd9225b81b30a36ebdd45a3b3f58f9afae"
+      "version_manifest_sha256": "5e361aa04569b12af7fb717a2a0b22060673941072b157dedc739ce16a4f35a0"
     },
     "csv": {
       "description": "Pure Lumino CSV parser and writer for Lumino 2.5.0",
