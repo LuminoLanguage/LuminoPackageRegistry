@@ -1,0 +1,13 @@
+{
+  "format": "lpr-versions-1",
+  "latest": "1.0.0",
+  "name": "uuid",
+  "versions": [
+    {
+      "file": "1.0.0-lm262.lmpkg",
+      "lumino": ">=2.6.2 <2.6.3",
+      "sha256": "bc977955bfd7b22b864322065fa2bf15350e93b60a0b8c3974414157e3579c89",
+      "version": "1.0.0"
+    }
+  ]
+}

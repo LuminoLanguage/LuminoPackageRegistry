@@ -1,0 +1,13 @@
+{
+  "format": "lpr-versions-1",
+  "latest": "1.0.0",
+  "name": "sqlite",
+  "versions": [
+    {
+      "file": "1.0.0-lm262.lmpkg",
+      "lumino": ">=2.6.2 <2.6.3",
+      "sha256": "3ccdee500e11788fac98b0afea897abf591b9679a731e8160ef6412a1f4eeb2b",
+      "version": "1.0.0"
+    }
+  ]
+}

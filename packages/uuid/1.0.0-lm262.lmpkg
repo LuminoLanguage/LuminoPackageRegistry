@@ -1,0 +1,9 @@
+{
+  "dependencies": {},
+  "format": "lmpkg-1",
+  "lumino": "2.3-dev1",
+  "name": "uuid",
+  "runtime_range": ">=2.6.2 <2.6.3",
+  "source": "^ uuid 1.0.0: random RFC UUIDv4 identifiers from the operating system. ^\naddm //systcm//\nsystcm.init()\nconst version:(string)=\"1.0.0\"\n\nfunction uuid4(;return:(string)):{return systcm.uuid4()}\n\n^ Validate canonical hyphenated UUID representation (case-insensitive). ^\nfunction isValid(value:(string);return:(bool)):{\n    if(value.len()!=36):{return FALSE}\n    for(var i:(int)=0,i<36,i++):{\n        if(i==8 OR i==13 OR i==18 OR i==23):{\n            if(value[i]!=\"-\"):{return FALSE}\n        }else():{\n            if(NOT (value[i] in \"0123456789abcdefABCDEF\")):{return FALSE}\n        }\n    }\n    return TRUE\n}\nfunction isV4(value:(string);return:(bool)):{\n    if(NOT isValid(value)):{return FALSE}\n    return value[14]==\"4\" AND value[19] in \"89abAB\"\n}\n",
+  "version": "1.0.0"
+}

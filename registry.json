@@ -195,6 +195,72 @@
         }
       },
       "version_manifest_sha256": "4724ddb2c5a8dc3f887412e549682d65bb2c8203848ad79bf26a79a9ebf3a5f6"
+    },
+    "requests": {
+      "description": "HTTP requests through cURL with structured subprocess arguments",
+      "latest": "1.0.0",
+      "versions": {},
+      "version_manifest_sha256": "c882c8e9f59ccb15989b76eba147ba64d0ca231abf7d75106ec2d9a616f56287"
+    },
+    "subprocess": {
+      "description": "Managed synchronous and asynchronous native subprocesses",
+      "latest": "1.0.0",
+      "versions": {},
+      "version_manifest_sha256": "ce4451909ee50ef230a1ac707dcba482c8320345c622f57d81dac13b9a59207f"
+    },
+    "secrets": {
+      "description": "Cryptographically secure random bytes, integers and tokens",
+      "latest": "1.0.0",
+      "versions": {},
+      "version_manifest_sha256": "5c802217c5d8fb07090fdd39aa7de2c3f7e63554dc4679a3da58ecfae576c02f"
+    },
+    "uuid": {
+      "description": "UUID generation and validation",
+      "latest": "1.0.0",
+      "versions": {},
+      "version_manifest_sha256": "912e276b0cbc9038c70788ac81cb740095c3b49452e122860bf964ee5f8be8d2"
+    },
+    "filelock": {
+      "description": "Advisory interprocess file locks with bounded waits",
+      "latest": "1.0.0",
+      "versions": {},
+      "version_manifest_sha256": "75771bfaa3f0e49786c56b7d6862aa5ac813ed3605d7e0a275f2100e585e0373"
+    },
+    "numarray": {
+      "description": "Typed contiguous numeric arrays backed by bounded native memory",
+      "latest": "1.0.0",
+      "versions": {},
+      "version_manifest_sha256": "9f818164974021722863c362f51b55c4c9cd4987c19164b734d86fa963800afc"
+    },
+    "struct": {
+      "description": "Binary scalar packing and unpacking with explicit byte order",
+      "latest": "1.0.0",
+      "versions": {},
+      "version_manifest_sha256": "2f0699009e9c6be1de315e68d481b5e4fe1068025018e71c1ee948a42fdf5fc1"
+    },
+    "sqlite": {
+      "description": "SQLite CLI-backed database queries and updates",
+      "latest": "1.0.0",
+      "versions": {},
+      "version_manifest_sha256": "91e963c2a8eb890c58b6de44dfbc11f9276cf84f219a5689fdc88657331efb15"
+    },
+    "threading": {
+      "description": "Isolated Lumino worker tasks using multitasks",
+      "latest": "1.0.0",
+      "versions": {},
+      "version_manifest_sha256": "f67e294ae446ab770396fa263188b561c6947802b5a5139e0a0bf42d1b9f90b2"
+    },
+    "concurrent": {
+      "description": "Multitasks worker pools and channels",
+      "latest": "1.0.0",
+      "versions": {},
+      "version_manifest_sha256": "7de3ae86acb9df7f2e82e7d5273206be2896da8d7c86a84b48fc6536f28a5ccb"
+    },
+    "lumdb": {
+      "description": "Durable local key-value storage with atomic writes and file locks",
+      "latest": "1.0.0",
+      "versions": {},
+      "version_manifest_sha256": "bcd952d4d7f4e6d35a9a9c86495c9b00627affb0c20947ae5bfef0880af77a15"
     }
   }
 }

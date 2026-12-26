@@ -1,0 +1,13 @@
+{
+  "format": "lpr-versions-1",
+  "latest": "1.0.0",
+  "name": "threading",
+  "versions": [
+    {
+      "file": "1.0.0-lm262.lmpkg",
+      "lumino": ">=2.6.2 <2.6.3",
+      "sha256": "a4cf4f1932fbae054d0095fa7f289bceb7ed9ca0d7ed9c84afa9c169cf2320e1",
+      "version": "1.0.0"
+    }
+  ]
+}

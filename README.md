@@ -39,6 +39,24 @@ These are published registry archives (`.lmpkg`), not standalone executables. LP
 
 Earlier archives remain in [packages/](packages/). Version targets describe intended compatibility; they do not guarantee that all runtime/platform combinations have been tested. Native packages must match their exact ABI.
 
+## Lumino 2.6.2 pure-source packages
+
+These independently installed source packages require the native Lumino 2.6.2 runtime and a version-aware LPM (0.3+). No package DLLs. cURL and SQLite are external executable prerequisites for their respective packages.
+
+| Package | Description | Download |
+| --- | --- | --- |
+| [`requests`](docs/packages/requests.md) | HTTP requests through cURL with structured subprocess arguments | [1.0.0 · 2.6.2](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/requests/1.0.0-lm262.lmpkg) |
+| [`subprocess`](docs/packages/subprocess.md) | Managed synchronous and asynchronous native subprocesses | [1.0.0 · 2.6.2](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/subprocess/1.0.0-lm262.lmpkg) |
+| [`secrets`](docs/packages/secrets.md) | Cryptographically secure random bytes, integers and tokens | [1.0.0 · 2.6.2](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/secrets/1.0.0-lm262.lmpkg) |
+| [`uuid`](docs/packages/uuid.md) | UUID generation and validation | [1.0.0 · 2.6.2](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/uuid/1.0.0-lm262.lmpkg) |
+| [`filelock`](docs/packages/filelock.md) | Advisory interprocess file locks with bounded waits | [1.0.0 · 2.6.2](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/filelock/1.0.0-lm262.lmpkg) |
+| [`numarray`](docs/packages/numarray.md) | Typed contiguous numeric arrays backed by bounded native memory | [1.0.0 · 2.6.2](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/numarray/1.0.0-lm262.lmpkg) |
+| [`struct`](docs/packages/struct.md) | Binary scalar packing and unpacking with explicit byte order | [1.0.0 · 2.6.2](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/struct/1.0.0-lm262.lmpkg) |
+| [`sqlite`](docs/packages/sqlite.md) | SQLite CLI-backed database queries and updates | [1.0.0 · 2.6.2](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/sqlite/1.0.0-lm262.lmpkg) |
+| [`threading`](docs/packages/threading.md) | Isolated Lumino worker tasks using multitasks | [1.0.0 · 2.6.2](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/threading/1.0.0-lm262.lmpkg) |
+| [`concurrent`](docs/packages/concurrent.md) | Multitasks worker pools and channels | [1.0.0 · 2.6.2](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/concurrent/1.0.0-lm262.lmpkg) |
+| [`lumdb`](docs/packages/lumdb.md) | Durable local key-value storage with atomic writes and file locks | [1.0.0 · 2.6.2](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/lumdb/1.0.0-lm262.lmpkg) |
+
 ## Package documentation
 
 - [LGUI 1.4.0](docs/packages/LGUI/1.4.0.md) — Win32 controls and callbacks

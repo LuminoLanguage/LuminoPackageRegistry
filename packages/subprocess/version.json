@@ -1,0 +1,13 @@
+{
+  "format": "lpr-versions-1",
+  "latest": "1.0.0",
+  "name": "subprocess",
+  "versions": [
+    {
+      "file": "1.0.0-lm262.lmpkg",
+      "lumino": ">=2.6.2 <2.6.3",
+      "sha256": "9b267b3b1597c96e49493dad876caf00c553ebf861dcbd3449cf168e7dc9fd87",
+      "version": "1.0.0"
+    }
+  ]
+}

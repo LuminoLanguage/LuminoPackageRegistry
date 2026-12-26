@@ -1,0 +1,13 @@
+{
+  "format": "lpr-versions-1",
+  "latest": "1.0.0",
+  "name": "concurrent",
+  "versions": [
+    {
+      "file": "1.0.0-lm262.lmpkg",
+      "lumino": ">=2.6.2 <2.6.3",
+      "sha256": "9fac333faa485b9a375f358561788bbc3d3c28bf4df9f80e94e05749bb34bef4",
+      "version": "1.0.0"
+    }
+  ]
+}

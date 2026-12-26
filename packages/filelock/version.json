@@ -1,0 +1,13 @@
+{
+  "format": "lpr-versions-1",
+  "latest": "1.0.0",
+  "name": "filelock",
+  "versions": [
+    {
+      "file": "1.0.0-lm262.lmpkg",
+      "lumino": ">=2.6.2 <2.6.3",
+      "sha256": "b808ebdc44a0e24461f02a59268c55516e621629849ad608f1faf37e95803403",
+      "version": "1.0.0"
+    }
+  ]
+}

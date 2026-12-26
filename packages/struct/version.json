@@ -1,0 +1,13 @@
+{
+  "format": "lpr-versions-1",
+  "latest": "1.0.0",
+  "name": "struct",
+  "versions": [
+    {
+      "file": "1.0.0-lm262.lmpkg",
+      "lumino": ">=2.6.2 <2.6.3",
+      "sha256": "d9a84083fa49b3fc53d0174bcb4217eed9a393811e58ff2c11c7d8145eeb3b76",
+      "version": "1.0.0"
+    }
+  ]
+}

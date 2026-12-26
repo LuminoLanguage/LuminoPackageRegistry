@@ -1,0 +1,13 @@
+{
+  "format": "lpr-versions-1",
+  "latest": "1.0.0",
+  "name": "numarray",
+  "versions": [
+    {
+      "file": "1.0.0-lm262.lmpkg",
+      "lumino": ">=2.6.2 <2.6.3",
+      "sha256": "095c0ea3eca2a8ae4d3025e653d739c8c5ec2b58918a367b864686655037a43e",
+      "version": "1.0.0"
+    }
+  ]
+}
