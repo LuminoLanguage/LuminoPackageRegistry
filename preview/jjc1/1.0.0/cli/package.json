@@ -1,0 +1,9 @@
+{
+  "format":"lmpkg-1",
+  "name":"jjc1",
+  "version":"1.0.0",
+  "lumino":"2.3-dev1",
+  "runtime_range":">=2.6.0 <2.7.0",
+  "description":"Lumino command-line JJC1 archive manager; optional GUI via jjc1gui",
+  "dependencies":{"JJC1Core":"1.0.0"}
+}

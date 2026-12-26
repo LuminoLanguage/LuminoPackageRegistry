@@ -1,0 +1,4 @@
+addm //jjc1gui,Console//
+#[jjc1gui,Console]#.init()
+assert(jjc1gui.pkgExtension.method("main",(["--smoke"],))==0)
+Console.println("JJC1 GUI OK")

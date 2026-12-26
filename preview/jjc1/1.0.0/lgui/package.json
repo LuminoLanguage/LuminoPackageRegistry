@@ -1,0 +1,8 @@
+{
+  "format": "lmpkg-2",
+  "name": "LGUI",
+  "version": "1.4.0",
+  "description": "Native Win32 graphical controls for strict Lumino 2.6.0, ABI9",
+  "dependencies": {},
+  "runtime_range": ">=2.6.0 <2.7.0"
+}

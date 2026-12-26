@@ -1,0 +1,8 @@
+{
+  "format": "lmpkg-2",
+  "name": "JJC1Core",
+  "version": "1.0.0",
+  "runtime_range": ">=2.6.0 <2.7.0",
+  "description": "JJC1 archive v1 and legacy codec, streaming SHA-256 and safe extraction",
+  "dependencies": {}
+}

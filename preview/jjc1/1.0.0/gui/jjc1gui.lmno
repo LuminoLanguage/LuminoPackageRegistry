@@ -1,0 +1,264 @@
+addm //LGUI,JJC1Core,pkgExtension,filemgr,Console//
+#[LGUI,JJC1Core,pkgExtension,filemgr,Console]#.init()
+
+list sources:(string)
+list buttons:(int)
+var current:(string)=""
+var pendingPath:(string)=""
+var operation:(string)=""
+var busy:(bool)=FALSE
+var failed:(bool)=FALSE
+var smoke:(bool)=FALSE
+var smokeCore:(bool)=FALSE
+var sourceBox:(int)=0
+var resultBox:(int)=0
+var levelBox:(int)=0
+var bar:(int)=0
+var status:(int)=0
+var openLabel:(int)=0
+var createButton:(int)=0
+var removeButton:(int)=0
+var clearButton:(int)=0
+var testButton:(int)=0
+var extractButton:(int)=0
+var decompressButton:(int)=0
+var currentLegacy:(bool)=FALSE
+
+function message(s:(string);return:(VOID)):{LGUI.setText(status,s)}
+function refresh(;return:(VOID)):{
+    LGUI.setCloseEnabled(NOT busy)
+    for (b:(int) in buttons):{LGUI.setEnabled(b,NOT busy)}
+    LGUI.setEnabled(createButton,NOT busy AND sources.len()>0)
+    LGUI.setEnabled(removeButton,NOT busy AND sources.len()>0)
+    LGUI.setEnabled(clearButton,NOT busy AND sources.len()>0)
+    LGUI.setEnabled(testButton,NOT busy AND current!="")
+    LGUI.setEnabled(extractButton,NOT busy AND current!="" AND NOT currentLegacy)
+    LGUI.setEnabled(decompressButton,NOT busy AND current!="" AND currentLegacy)
+}
+function updateSources(;return:(VOID)):{
+    LGUI.setItems(sourceBox,sources)
+    refresh()
+}
+function addFiles(;return:(VOID)):{
+    var selected:(lst)=LGUI.filesdialog("Choisir les fichiers")
+    for (s:(string) in selected):{if (NOT (s in sources)):{sources.append(s)}}
+    updateSources()
+}
+function addFolder(;return:(VOID)):{
+    dynamique selected=LGUI.folderdialog("Choisir un dossier")
+    if (selected!=VOID AND NOT (selected in sources)):{sources.append(selected)}
+    updateSources()
+}
+function removeSource(;return:(VOID)):{
+    var i:(int)=LGUI.getIndex(sourceBox)
+    if (i>=0 AND i<sources.len()):{
+        list replacement:(string)
+        for (var j:(int)=0,j<sources.len(),j++):{if(j!=i):{replacement.append(sources[j])}}
+        sources=replacement
+        updateSources()
+    }
+}
+function clearSources(;return:(VOID)):{
+    sources=[]
+    updateSources()
+}
+function chosenLevel(;return:(string)):{
+    var selected:(int)=LGUI.getIndex(levelBox)
+    if (selected==0):{return "store"}
+    if (selected==2):{return "max"}
+    return "normal"
+}
+function launch(op:(string),path:(string),dest:(string),items:(lst);return:(VOID)):{
+    if (busy):{return}
+    if (dest!="" AND (op=="create" OR op=="extract" OR op=="compress" OR op=="decompress") AND (filemgr.exists(dest) OR filemgr.islink(dest))):{
+        message("Destination existante : aucun fichier ne sera remplacé.")
+        return
+    }
+    try:{
+        JJC1Core.start(op,path,dest,items,chosenLevel())
+        busy=TRUE
+        operation=op
+        pendingPath=path
+        if (op=="create"):{pendingPath=dest}
+        LGUI.setValue(bar,0)
+        message("Opération en cours : "+op)
+        refresh()
+    }except():{
+        failed=TRUE
+        message("Échec du lancement de l’opération.")
+    }
+}
+function createArchive(;return:(VOID)):{
+    dynamique dest=LGUI.savedialog("Créer une archive","jjc1")
+    if(dest!=VOID):{launch("create","",dest,sources)}
+}
+function openArchive(;return:(VOID)):{
+    dynamique path=LGUI.filedialog("Ouvrir une archive .jjc1")
+    if(path!=VOID):{launch("list",path,"",[])}
+}
+function verifyArchive(;return:(VOID)):{
+    if(current!=""):{launch("test",current,"",[])}
+}
+function extractArchive(;return:(VOID)):{
+    if(current==""):{return}
+    dynamique parent=LGUI.folderdialog("Sélectionner le dossier parent")
+    if(parent==VOID):{return}
+    var name:(string)=filemgr.stem(current)
+    if(name=="" OR name=="." OR name==".."):{name="archive"}
+    var dest:(string)=filemgr.join(parent,name)
+    var suffix:(int)=1
+    while(filemgr.exists(dest) OR filemgr.islink(dest)):{
+        if(suffix>10000):{message("Impossible de trouver un nouveau dossier.") return}
+        dest=filemgr.join(parent,name+"_"+suffix.str)
+        suffix++
+    }
+    if(LGUI.confirm("Extraire vers un nouveau dossier :\r\n"+dest,"Confirmer l’extraction")):{
+        launch("extract",current,dest,[])
+    }
+}
+function compressLegacy(;return:(VOID)):{
+    dynamique source=LGUI.filedialog("Fichier à compresser")
+    if(source==VOID):{return}
+    dynamique dest=LGUI.savedialog("Flux JJC1 historique","jjc1")
+    if(dest!=VOID):{launch("compress",source,dest,[])}
+}
+function decompressLegacy(;return:(VOID)):{
+    if(current==""):{return}
+    dynamique dest=LGUI.savedialog("Enregistrer le fichier décompressé")
+    if(dest!=VOID):{launch("decompress",current,dest,[])}
+}
+function showResult(r:(dct);return:(VOID)):{
+    var content:(string)="Taille originale : "+r["total"].str+" octets\r\nTaille stockée : "+r["packed"].str+" octets\r\n"
+    if(r["total"]>0):{
+        var percent:(int)=((r["total"]-r["packed"])*100)/%r["total"]
+        content+="Économie : "+percent.str+" %\r\n"
+    }
+    if(r["legacy"]):{content+="Flux historique (un seul fichier)\r\n"}
+    else():{
+        content+="\r\nContenu de l'archive :\r\n"
+        var entries:(lst)=r["entries"]
+        var limit:(int)=entries.len()
+        if(limit>2000):{limit=2000}
+        for(var i:(int)=0,i<limit,i++):{
+            dynamique entry=entries[i]
+            if(entry[0]==1):{content+="[Dossier] "+entry[1]+"\r\n"}
+            else():{content+="[Fichier] "+entry[1]+"  |  "+entry[2].str+" o\r\n"}
+            if(content.len()>180000):{break}
+        }
+        if(entries.len()>2000 OR content.len()>180000):{content+="… Liste tronquée à l’affichage.\r\n"}
+    }
+    LGUI.setText(resultBox,content)
+}
+function pollCore(;return:(VOID)):{
+    if(NOT busy):{return}
+    dynamique p=JJC1Core.poll()
+    var state:(string)=p["state"]
+    if(state=="running"):{
+        if(p["total"]>0):{
+            var percent:(int)=(p["done"]*100)/%p["total"]
+            if(percent>100):{percent=100}
+            if(percent<0):{percent=0}
+            LGUI.setValue(bar,percent)
+        }
+        return
+    }
+    busy=FALSE
+    if(state=="success"):{
+        try:{
+            dynamique r=JJC1Core.take()
+            if(operation=="create" OR operation=="list"):{
+                current=pendingPath
+                currentLegacy=r["legacy"]
+                LGUI.setText(openLabel,current)
+                showResult(r)
+            }
+            LGUI.setValue(bar,100)
+            message("Terminé : "+operation)
+        }except():{
+            failed=TRUE
+            message("L’opération a échoué.")
+        }
+    }
+    else():{
+        failed=TRUE
+        try:{JJC1Core.take()}except():{pass}
+        message("Erreur : "+p["message"])
+    }
+    refresh()
+    if(smokeCore):{smokeCore=FALSE LGUI.close()}
+}
+function smokeFinish(;return:(VOID)):{
+    LGUI.close()
+}
+function setup(;return:(VOID)):{
+    sources=[]
+    buttons=[]
+    current=""
+    busy=FALSE
+    failed=FALSE
+    smokeCore=FALSE
+    currentLegacy=FALSE
+    LGUI.window("JJC1 / Archive Manager",940,620)
+    LGUI.label("JJC1  /  Archive Manager",14,12,900,30)
+    LGUI.label("Créer une archive",14,50,440,24)
+    LGUI.label("Explorer une archive",478,50,448,24)
+    var a:(int)=LGUI.button("+ Fichiers",14,80,102,30)
+    var b:(int)=LGUI.button("+ Dossier",122,80,102,30)
+    removeButton=LGUI.button("Retirer",230,80,102,30)
+    clearButton=LGUI.button("Tout effacer",338,80,124,30)
+    sourceBox=LGUI.listbox([],14,119,448,338)
+    LGUI.label("Compression :",14,466,100,28)
+    levelBox=LGUI.dropdown(["Stockage","Normal","Maximum"],120,464,160,100)
+    LGUI.setIndex(levelBox,1)
+    createButton=LGUI.button("Créer l’archive",14,503,210,35)
+    var c:(int)=LGUI.button("Compresser (historique)",230,503,232,35)
+    var d:(int)=LGUI.button("Ouvrir...",478,80,102,30)
+    testButton=LGUI.button("Vérifier",586,80,102,30)
+    extractButton=LGUI.button("Extraire",694,80,102,30)
+    decompressButton=LGUI.button("Décompresser",802,80,124,30)
+    openLabel=LGUI.label("Aucune archive ouverte",478,120,448,30)
+    resultBox=LGUI.textarea("Ouvrir une archive pour afficher son contenu.",478,154,448,384)
+    LGUI.setReadOnly(resultBox,TRUE)
+    bar=LGUI.progressbar(0,14,555,912,20)
+    status=LGUI.label("Prêt",14,585,912,28)
+    buttons=[a,b,removeButton,clearButton,createButton,c,d,testButton,extractButton,decompressButton,levelBox]
+    LGUI.onClick(a,addFiles)
+    LGUI.onClick(b,addFolder)
+    LGUI.onClick(removeButton,removeSource)
+    LGUI.onClick(clearButton,clearSources)
+    LGUI.onClick(createButton,createArchive)
+    LGUI.onClick(c,compressLegacy)
+    LGUI.onClick(d,openArchive)
+    LGUI.onClick(testButton,verifyArchive)
+    LGUI.onClick(extractButton,extractArchive)
+    LGUI.onClick(decompressButton,decompressLegacy)
+    refresh()
+    var pollTimer:(int)=LGUI.timer(80,pollCore)
+}
+pkgExtension.defin("main",(args:(lst)),return:(int)):{
+    setup()
+    if("--smoke" in args):{
+        sources.append("smoke-test.txt")
+        updateSources()
+        assert(LGUI.getIndex(sourceBox)==0)
+        LGUI.setIndex(levelBox,2)
+        assert(chosenLevel()=="max")
+        LGUI.click(removeButton)
+        LGUI.poll()
+        assert(sources.len()==0)
+        assert(LGUI.getReadOnly(resultBox))
+        var closeTimer:(int)=LGUI.timer(100,smokeFinish)
+    }
+    if(args.len()==3 AND args[0]=="--smoke-core"):{
+        smokeCore=TRUE
+        var sample:(string)=args[1]
+        var archive:(string)=args[2]
+        sources.append(sample)
+        updateSources()
+        launch("create","",archive,sources)
+        if(NOT busy):{return 1}
+    }
+    LGUI.mainloop()
+    if(failed):{return 1}
+    return 0
+}
