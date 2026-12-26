@@ -1,0 +1,23 @@
+{
+  "format": "lpr-versions-1",
+  "name": "JJC1Core",
+  "latest": "1.0.0",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "lumino": ">=2.6.0 <2.7.0",
+      "file": "1.0.0-linux-x64.lmpkg",
+      "sha256": "315cd14245d91418f4914268deac4e34296d7e98b2b75e61193c1ee85bda5b58",
+      "platform": "linux-x64",
+      "abi": "lumino-private-9-clvs-extended-cow-cxx23/linux/x64/gcc-15.2.0/boost-109000/stdcpp-20260321/cxx11-1"
+    },
+    {
+      "version": "1.0.0",
+      "lumino": ">=2.6.0 <2.7.0",
+      "file": "1.0.0-windows-x64.lmpkg",
+      "sha256": "fb32ffbd43fa1fac654f0929354e20a51fc5713f6c0efed5717bbd48f5ee92c8",
+      "platform": "windows-x64",
+      "abi": "lumino-private-9-clvs-extended-cow-cxx23/windows/x64/gcc-16.2.0/boost-109300/stdcpp-20260807/cxx11-1"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "format": "lpr-versions-1",
   "name": "LGUI",
-  "latest": "1.3.0",
+  "latest": "1.4.0",
   "versions": [
     {
       "version": "1.0.0",
@@ -34,6 +34,14 @@
       "sha256": "dd3553d8c8de2bbcc1dea02dda172979204583cfc99c67d3ba74730f70624afb",
       "platform": "windows-x64",
       "abi": "lumino-private-6-adt-qma-cxx23-rc5-hpe/windows/x64/gcc-16.2.0/boost-109300/stdcpp-20260807/cxx11-1"
+    },
+    {
+      "version": "1.4.0",
+      "lumino": ">=2.6.0 <2.7.0",
+      "file": "1.4.0-windows-x64.lmpkg",
+      "sha256": "49fd6e2487e43fb98c6ed641c00a86a1f1fae606aa7cae2fc3c4523a5374c16b",
+      "platform": "windows-x64",
+      "abi": "lumino-private-9-clvs-extended-cow-cxx23/windows/x64/gcc-16.2.0/boost-109300/stdcpp-20260807/cxx11-1"
     }
   ]
 }

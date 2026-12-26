@@ -1,0 +1,13 @@
+{
+  "format": "lpr-versions-1",
+  "name": "jjc1gui",
+  "latest": "1.0.0",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "lumino": ">=2.6.0 <2.7.0",
+      "file": "1.0.0.lmpkg",
+      "sha256": "8465bc6e132ba5bb77880f4c8844dfcc4696b9fe739b4f942a710c28e73d6975"
+    }
+  ]
+}
