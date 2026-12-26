@@ -16,13 +16,16 @@ with tempfile.TemporaryDirectory() as tmp:
     source=root/"test.lmno"
     source.write_text('''addm //Console, csv, LPMtest//
 #[Console, csv, LPMtest]#.init()
-Console.println(LPMtest.pkgExtension.method("sum",(20,22)))
+assert(LPMtest.pkgExtension.method("sum",(20,22))==42)
 var rows:(lst)=csv.pkgExtension.method("loads",("a,b\\nc,d",))
-Console.println(rows[1][0])
-Console.println(csv.pkgExtension.method("dumps",(rows,)))
+assert(rows==[["a","b"],["c","d"]])
+assert(csv.pkgExtension.method("dumps",(rows,))=="a,b\\r\\nc,d\\r\\n")
+csv.pkgExtension.method("dump",("check.csv",rows))
+Console.println("CSV_OK")
 ''',encoding="utf-8")
-    p=subprocess.run([lumino,source],env=env,capture_output=True,text=True,timeout=30)
+    p=subprocess.run([lumino,source],cwd=root,env=env,capture_output=True,text=True,timeout=30)
     print(p.stdout,p.stderr)
     assert p.returncode==0
-    assert "42\nc\na,b\nc,d" in p.stdout.replace("\r","")
+    assert p.stdout.strip()=="CSV_OK"
+    assert (root/"check.csv").read_bytes()==b"a,b\r\nc,d\r\n"
 print("2.6 packages OK")

@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/compat-262.yml'
       - 'compat-262/**'
+      - 'tests/test_versioned_packages.py'
+      - '.gitattributes'
 permissions:
   contents: read
 concurrency:
