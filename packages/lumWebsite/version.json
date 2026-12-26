@@ -1,0 +1,31 @@
+{
+  "format": "lpr-versions-1",
+  "name": "lumWebsite",
+  "latest": "1.2.0",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "lumino": ">=2.3.0 <2.7.0",
+      "file": "1.0.0-windows-x64.lmpkg",
+      "sha256": "548b88c35f2c059c42830b40e8bba6cb43261320fda820fc2d7d03e1f71c94fc",
+      "platform": "windows-x64",
+      "abi": "lumino-private-3/windows/x64/gcc-16.2.0/boost-109200/stdcpp-20260807/cxx11-1"
+    },
+    {
+      "version": "1.1.0",
+      "lumino": ">=2.3.0 <2.7.0",
+      "file": "1.1.0-windows-x64.lmpkg",
+      "sha256": "de2dd589216bb258463f8d6c81bfb1f5f02008e1f519254a6be2081764d30dea",
+      "platform": "windows-x64",
+      "abi": "lumino-private-5-lvm/windows/x64/gcc-16.2.0/boost-109200/stdcpp-20260807/cxx11-1"
+    },
+    {
+      "version": "1.2.0",
+      "lumino": ">=2.3.0 <2.7.0",
+      "file": "1.2.0-windows-x64.lmpkg",
+      "sha256": "860e87fad11f625deea3f647150b59b4509495d3b0682a7a3e40c5640136dcb0",
+      "platform": "windows-x64",
+      "abi": "lumino-private-6-adt-qma-cxx23-rc5-hpe/windows/x64/gcc-16.2.0/boost-109300/stdcpp-20260807/cxx11-1"
+    }
+  ]
+}

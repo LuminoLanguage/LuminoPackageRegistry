@@ -48,3 +48,9 @@ The [OLCompile 0.5.0 preview](preview/olcompile/0.5.0/README.md) replaces the ex
 ## ResSys (experimental source package)
 
 [ResSys 1.0.1](packages/ResSys/README.md) is a pure Lumino cooperative resource controller and scheduler targeting 2.5.0. Install with `lpm install ResSys`. This package is not part of the six verified packages above; runtime testing is pending.
+
+## Version-aware packages (LPR 2)
+
+The legacy `registry.json` format and all published archives remain intact. Each package may add `version_manifest_sha256` to its index entry, pointing to the digest of `packages/NAME/version.json` (format `lpr-versions-1`). The manifest lists package versions, explicit half-open Lumino compatibility ranges (`>=2.5.0 <2.6.0`), filenames and SHA-256 digests. Native variants also require exact platform and ABI. Multiple files can share a package version when their compatibility ranges do not overlap. The new LPM selects the highest compatible numeric package version; an explicit version still has to be compatible. Missing compatible entries are errors rather than silent fallbacks. Old LPM binaries ignore the new metadata and retain their prior behavior.
+
+Compatibility ranges describe intended targets; only versions listed in the existing verification reports have been verified there. The 2.6 variants of LPMtest and csv are migrated source variants; other packages need independent migration or native rebuilds before they can be advertised for 2.6. Historical OLCompile archives remain available in the legacy index; the version-aware index only advertises 0.5.0 until older versions are independently qualified.

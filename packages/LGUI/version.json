@@ -1,0 +1,39 @@
+{
+  "format": "lpr-versions-1",
+  "name": "LGUI",
+  "latest": "1.3.0",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "lumino": ">=2.3.0 <2.7.0",
+      "file": "1.0.0-windows-x64.lmpkg",
+      "sha256": "df8cf70cfb77bbb8c45c7992b8e197c45f6f368c62eb0ff5c98e92bef4633c1b",
+      "platform": "windows-x64",
+      "abi": "lumino-private-3/windows/x64/gcc-16.2.0/boost-109200/stdcpp-20260807/cxx11-1"
+    },
+    {
+      "version": "1.1.0",
+      "lumino": ">=2.3.0 <2.7.0",
+      "file": "1.1.0-windows-x64.lmpkg",
+      "sha256": "64b9ed513e02bddd96aeba67b7df4ddb15ea67da78a65a5923469cf1d31c70df",
+      "platform": "windows-x64",
+      "abi": "lumino-private-3/windows/x64/gcc-16.2.0/boost-109200/stdcpp-20260807/cxx11-1"
+    },
+    {
+      "version": "1.2.0",
+      "lumino": ">=2.3.0 <2.7.0",
+      "file": "1.2.0-windows-x64.lmpkg",
+      "sha256": "821281dd55172bd0558dc832e0101d31862ff8ac29b52e00adb71687c265b567",
+      "platform": "windows-x64",
+      "abi": "lumino-private-5-lvm/windows/x64/gcc-16.2.0/boost-109200/stdcpp-20260807/cxx11-1"
+    },
+    {
+      "version": "1.3.0",
+      "lumino": ">=2.3.0 <2.7.0",
+      "file": "1.3.0-windows-x64.lmpkg",
+      "sha256": "dd3553d8c8de2bbcc1dea02dda172979204583cfc99c67d3ba74730f70624afb",
+      "platform": "windows-x64",
+      "abi": "lumino-private-6-adt-qma-cxx23-rc5-hpe/windows/x64/gcc-16.2.0/boost-109300/stdcpp-20260807/cxx11-1"
+    }
+  ]
+}

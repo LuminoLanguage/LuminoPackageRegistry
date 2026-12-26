@@ -1,0 +1,13 @@
+{
+  "format": "lpr-versions-1",
+  "name": "LuminoDataBase",
+  "latest": "1.0.0",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "lumino": ">=2.4.56 <2.6.0",
+      "file": "1.0.0.lmpkg",
+      "sha256": "d5481204af508dd8efd185600c68059cb1f678bae824f64d68180bc91ec297f1"
+    }
+  ]
+}

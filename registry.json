@@ -11,7 +11,8 @@
         "1.0.1": {
           "sha256": "994b5095e011153b456e527460fa814148e3121f015b6967dc85262f02e5f8b0"
         }
-      }
+      },
+      "version_manifest_sha256": "daa0f6811ffd0eadcc13804bcce629cb7d7e84c5239e5da2767d69baa005c71c"
     },
     "lumWebsite": {
       "description": "Native web components, local HTTP server and API client for Lumino 2.5.0; older ABI versions remain available",
@@ -38,7 +39,8 @@
             }
           }
         }
-      }
+      },
+      "version_manifest_sha256": "8a54b32345e159f61d9590c8b455d920c6ff2a785e4763d1110f3ff2decc11fa"
     },
     "json": {
       "description": "JSON module for Lumino 2.3-dev3 with string conversions",
@@ -47,7 +49,8 @@
         "1.0.0": {
           "sha256": "1f10144c1027cea84ee27ecfe8f1f025b7d2c0f5de20648eec718ceafbe1dc86"
         }
-      }
+      },
+      "version_manifest_sha256": "87bb312cae53558a172353d6025678bd2fb0e38a9e4b050f7d28c51ce95d9942"
     },
     "LGUI": {
       "description": "Native Win32 graphical user interfaces for Lumino 2.5.0; older ABI versions remain available",
@@ -81,7 +84,8 @@
             }
           }
         }
-      }
+      },
+      "version_manifest_sha256": "ceeb4c722fd10d7742435a08ac80c98c1dd5cb9c8854a62d7cee57e3f0422598"
     },
     "olcompile": {
       "description": "OLCompile Windows x64 one-file packager (0.5.0); historical experimental AOT versions remain installable",
@@ -102,7 +106,8 @@
         "0.5.0": {
           "sha256": "baefe5e90dddbcf398ed65137a68ca80d77fc6bf5d2f050d2e11d056cc9df725"
         }
-      }
+      },
+      "version_manifest_sha256": "2637e1285298e440c25e85066b7bce4e5d8ff2adc9f04116330e9595a07763f0"
     },
     "LuminoDataBase": {
       "description": "Experimental pure Lumino binary database (.lmdb); requires Lumino 2.4.56 or compatible runtime",
@@ -111,7 +116,8 @@
         "1.0.0": {
           "sha256": "d5481204af508dd8efd185600c68059cb1f678bae824f64d68180bc91ec297f1"
         }
-      }
+      },
+      "version_manifest_sha256": "f9014c05de1db0578db4825de7ee3eab6821d898e55c2a24d9e2edf622220e25"
     },
     "ResSys": {
       "description": "Experimental pure Lumino cooperative resource controller and scheduler using rescon; targets Lumino 2.5.0",
@@ -123,7 +129,8 @@
         "1.0.1": {
           "sha256": "b7fd9ca1b68ce122695e9a84094742da0f8d843f5b2eb47eef513586f3df9a4d"
         }
-      }
+      },
+      "version_manifest_sha256": "7ecd267507c96ec76cde02fe6cff98dd9225b81b30a36ebdd45a3b3f58f9afae"
     },
     "csv": {
       "description": "Pure Lumino CSV parser and writer for Lumino 2.5.0",
@@ -132,7 +139,8 @@
         "1.0.0": {
           "sha256": "45cd01ba77b8587f866c2d387cfeec0df581ca048cb8ffbf80c00bdc521b6ede"
         }
-      }
+      },
+      "version_manifest_sha256": "2eaf6b32f142b645016bb6ff254dcecd0d016b20574d3e51c4c6a8c10f18de39"
     }
   }
 }

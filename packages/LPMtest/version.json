@@ -1,0 +1,25 @@
+{
+  "format": "lpr-versions-1",
+  "name": "LPMtest",
+  "latest": "1.0.1",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "lumino": ">=2.3.0 <2.6.0",
+      "file": "1.0.0.lmpkg",
+      "sha256": "44559f741e5c89d642ff1915bad47e580cf6b7faf829a5b1f0a1b61f30d71ae1"
+    },
+    {
+      "version": "1.0.1",
+      "lumino": ">=2.4.51 <2.6.0",
+      "file": "1.0.1.lmpkg",
+      "sha256": "994b5095e011153b456e527460fa814148e3121f015b6967dc85262f02e5f8b0"
+    },
+    {
+      "version": "1.0.1",
+      "lumino": ">=2.6.0 <2.7.0",
+      "file": "1.0.1-lm26.lmpkg",
+      "sha256": "9cc74b09c9acaec1ff33bb8ce2b0513e3405e895f4edabb0fcac6e36f5e64508"
+    }
+  ]
+}

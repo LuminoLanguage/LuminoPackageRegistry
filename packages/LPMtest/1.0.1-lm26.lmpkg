@@ -1,0 +1,10 @@
+{
+  "format": "lmpkg-1",
+  "name": "LPMtest",
+  "version": "1.0.1",
+  "lumino": "2.3-dev1",
+  "description": "LPM source package smoke test for CLumino 2.4.51",
+  "source": "addm //Console, pkgExtension//\n#[Console, pkgExtension]#.init()\npkgExtension.defin(\"spaces\",(),return:(VOID)):{Console.println(\"Hello from LPM\")}\npkgExtension.defin(\"version\",(),return:(string)):{return \"1.0.1\"}\npkgExtension.defin(\"sum\",(x:(int),y:(int)),return:(int)):{return x+y}\n",
+  "dependencies": {},
+  "runtime_range": ">=2.6.0 <2.7.0"
+}
