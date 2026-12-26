@@ -1,5 +1,5 @@
 """Portable integration: real sqlite3 CLI and temporary database, verified with Python sqlite3."""
-import os,sys,pathlib,tempfile,subprocess,json,sqlite3,contextlib
+import os,sys,pathlib,tempfile,subprocess,json,sqlite3,contextlib,shutil
 runtime=pathlib.Path(sys.argv[1]).resolve()
 script='''
 addm //sqlite,Console//
@@ -43,10 +43,44 @@ try:{sqlite.execute(db,"SELECT 1",[],0)}except():{caught=TRUE}
 assert(caught)
 row=sqlite.queryOne(db,"SELECT typeof(?1) AS t,?1 AS v",[TRUE])
 assert(row["t"]=="integer" AND row["v"]==1)
+row=sqlite.queryOne(db,"SELECT typeof(?1) AS t,?1 AS v",[1.0])
+assert(row["t"]=="real" AND row["v"]==1.0)
+row=sqlite.queryOne(db,"SELECT typeof(?1) AS t,hex(?1) AS v",[bytes([])])
+assert(row["t"]=="blob" AND row["v"]=="")
 Console.println("SQLITE_OK")
 '''
 with tempfile.TemporaryDirectory() as td:
     path=pathlib.Path(td)
+    # SQLite 3.55.0 can return code 1 without diagnostics for .parameter
+    # commands when -bail is enabled. Probe the actual executable and prove
+    # that the guarded workaround detects a missing/wrong binding before SQL.
+    cli=shutil.which("sqlite3")
+    assert cli, "sqlite3 CLI not on PATH"
+    init=path/"empty init.sql";init.touch()
+    base=[cli,"-batch","-bail","-safe","-init",str(init),"-json"]
+    def probe(commands,sql="SELECT ?1 AS v",readonly=False):
+        argv=base+(["-readonly"] if readonly else [])
+        for command in commands:argv.extend(["-cmd",command])
+        argv.extend(["--",str(path/"probe.sqlite"),sql])
+        result=subprocess.run(argv,stdin=subprocess.DEVNULL,capture_output=True,encoding="utf-8",timeout=30)
+        print("SQLite CLI probe",result.returncode,repr(result.stdout),repr(result.stderr),flush=True)
+        return result
+    version=subprocess.run([cli,"-version"],capture_output=True,encoding="utf-8",check=True).stdout.strip()
+    baseline=probe([".parameter init",".parameter set ?1 123"])
+    print("SQLite version",version,"original parameter/bail exit",baseline.returncode,flush=True)
+    def guarded_probe(binding):
+        commands=[".bail off",".parameter init",binding,".bail on",
+            "CREATE TEMP TABLE __lumino_check_bound(v INTEGER CHECK(v=1));"
+            "INSERT INTO __lumino_check_bound SELECT CASE WHEN ?1 IS expected AND typeof(?1)=typeof(expected) THEN 1 ELSE 0 END FROM (SELECT 123 AS expected);"
+            "DROP TABLE __lumino_check_bound;"]
+        return probe(commands,"CREATE TABLE IF NOT EXISTS marker(v); INSERT INTO marker VALUES(?1);")
+    good=guarded_probe(".parameter set ?1 123")
+    assert good.returncode==0
+    assert guarded_probe(".parameter set ?1 124").returncode!=0
+    assert guarded_probe(".parameter set ?2 123").returncode!=0
+    assert guarded_probe(".parameter set ?1 123.0").returncode!=0
+    with contextlib.closing(sqlite3.connect(path/"probe.sqlite")) as con:
+        assert con.execute("SELECT v FROM marker").fetchall()==[(123,)]
     p=path/"test.lmno";p.write_text(script,encoding="utf-8")
     cp=subprocess.run([runtime,p],cwd=td,env=dict(os.environ,LUMINO_LEGACY="0"),encoding="utf-8",capture_output=True,timeout=60)
     print(cp.stdout,cp.stderr)

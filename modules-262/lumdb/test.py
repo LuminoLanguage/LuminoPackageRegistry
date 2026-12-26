@@ -11,6 +11,11 @@ import sys
 import tempfile
 import time
 
+# Keep diagnostic text portable even under Windows legacy console code pages.
+for stream in (sys.stdout, sys.stderr):
+    if hasattr(stream, "reconfigure"):
+        stream.reconfigure(encoding="utf-8", errors="backslashreplace")
+
 engine = Path(sys.argv[1]).resolve()
 BASE = "addm //lumdb,Console,systcm,filemgr,smanip,math,time//\n#[lumdb,Console,systcm,filemgr,smanip,math,time]#.init()\n"
 BASE_ENV = {**os.environ, "LUMINO_LEGACY": "0", "LUMINO_VM": "1", "LUMINO_LVM_LOCAL": "1"}
@@ -35,7 +40,7 @@ with tempfile.TemporaryDirectory(prefix="lumdb-test-") as temp:
 
     def script(source):
         p = root / ("script-" + str(time.time_ns()) + ".lmno")
-        p.write_text(BASE + source, encoding="utf-8")
+        p.write_bytes((BASE + source).encode("utf-8"))
         return p
 
     def run(source, name, env=None, timeout=60):
@@ -62,11 +67,11 @@ var ptr:(int)=systcm.malloc(3)
 systcm.writeBytes(ptr,[65,0,66])
 var nulText:(string)=systcm.readString(ptr,3)
 systcm.free(ptr)
-lumdb.putMany(path,{{"é🌍": "多语言\nCR\rLF", "n": -(2**130), "f": 3.125, "v": VOID,
+lumdb.putMany(path,{{"é🌍": {lit("多语言"+chr(10)+"CR"+chr(13)+"LF")}, "n": -(2**130), "f": 3.125, "v": VOID,
                     "yes": TRUE, "no": FALSE, "raw": "🌍".smanip.encode("utf-8"),
                     "nul": nulText, "": ""}})
 assert(lumdb.count(path)==9)
-assert(lumdb.get(path,"é🌍")=="多语言\nCR\rLF")
+assert(lumdb.get(path,"é🌍")=={lit("多语言"+chr(10)+"CR"+chr(13)+"LF")})
 assert(lumdb.get(path,"n")==-(2**130))
 assert(lumdb.get(path,"n").type()=="int")
 assert(lumdb.get(path,"f")==3.125 AND lumdb.get(path,"f").type()=="float")
@@ -104,7 +109,8 @@ Console.println("LUMDB_OK")
             pos += vl
             parsed[key] = (tag, val)
         assert pos == len(data) and len(parsed) == count
-        assert parsed["é🌍"] == (1, "多语言\nCR\rLF".encode("utf-8"))
+        expected_text = "多语言\nCR\rLF".encode("utf-8")
+        assert parsed["é🌍"] == (1, expected_text), (mode, parsed["é🌍"][0], parsed["é🌍"][1].hex(), expected_text.hex())
         assert parsed["n"] == (2, b"100") and parsed["f"] == (5, struct.pack("<d", 3.125))
         assert parsed["v"] == (0, b"") and parsed["no"] == (3, b"")
         assert parsed["raw"] == (6, "🌍".encode("utf-8")) and parsed["nul"] == (1, b"A\x00B")
@@ -208,7 +214,7 @@ try:{{
 Console.println("LUMDB_OK")
 ''')
     child = subprocess.Popen([str(engine),str(holder)], cwd=root, env=BASE_ENV,
-                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8")
     try:
         until = time.monotonic()+8
         while not ready.exists() and child.poll() is None and time.monotonic()<until:
@@ -238,7 +244,7 @@ lumdb.put({q},"worker-{i}",{i},10000)
 Console.println("LUMDB_OK")
 ''')
         workers.append(subprocess.Popen([str(engine),str(source)], cwd=root, env=BASE_ENV,
-                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True))
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8"))
     try:
         for i,worker in enumerate(workers):
             out,err=worker.communicate(timeout=60)

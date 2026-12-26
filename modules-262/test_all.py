@@ -2,6 +2,10 @@
 import os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 from publish import ROOT,SPECS,register,audit
+# GitHub Windows console may default to CP1252. Keep the actual Unicode error diagnostics.
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8',errors='backslashreplace')
+    sys.stderr.reconfigure(encoding='utf-8',errors='backslashreplace')
 runtime=Path(sys.argv[1]).resolve(); lpm=Path(sys.argv[2]).resolve(); stage=Path(sys.argv[3]).resolve()
 def run(cmd,env,timeout=90,success=True,cwd=None):
     p=subprocess.run([str(x) for x in cmd],cwd=cwd,env=env,capture_output=True,encoding="utf-8",errors="replace",timeout=timeout)

@@ -64,6 +64,13 @@ Supported bound value types: VOID (NULL), bool (0/1), int, finite float, string
 (TEXT), bytes (BLOB). The same parameter list is available to each statement
 in a transaction. The wrapper does not count placeholders in your SQL: supply
 all referenced numbered parameters (SQLite may treat missing ones as NULL).
+The CLI's parameter setup is checked before running any caller SQL: each
+bound value must match the generated expression in both value and SQLite
+type. SQLite 3.55.0 has a CLI regression where `.parameter` with `-bail`
+can exit without diagnostics. The wrapper suspends `-bail` only for its
+own generated parameter commands, immediately re-enables it, and checks
+all bindings with a temporary SQL CHECK constraint. Caller SQL never runs
+with bail disabled; SQLite safe mode remains enabled throughout.
 Do not use string interpolation to build raw SQL from untrusted input.
 Identifiers, query structure and statement lists are trusted SQL, not parameters.
 
@@ -77,11 +84,13 @@ Identifiers, query structure and statement lists are trusted SQL, not parameters
 - `:memory:` databases exist only for the lifetime of a single invocation;
   use a regular database file across calls.
 - CLI dot commands in raw SQL are rejected, user startup files are disabled,
-  CLI safe mode is enabled, and queries open the database read-only. Safe mode
+  CLI safe mode is enabled, and queries open the database read-only. A fresh
+  random temporary directory and empty startup file replace user CLI settings.
+  Safe mode
   may restrict some SQL extensions, attached databases and filesystem
   operations. This is not an SQL sandbox: execute only trusted raw SQL and
   choose the intended database path (URI paths are rejected).
-- Command-line size limit 12,000 bytes (including parameter encodings), 64
+- Command-line size limit 12,000 bytes (including parameter encodings and checks), 64
   parameters, timeout 1–600,000 ms, native output cap 8 MiB. On timeout, SQL
   error or truncation it raises rather than returning an incomplete result.
   Some writes may already be committed if a non-transactional call fails.
@@ -90,5 +99,6 @@ Identifiers, query structure and statement lists are trusted SQL, not parameters
 
 Test: `python test.py /path/to/lumino` with this package installed and SQLite
 CLI on PATH. The test uses a disposable database, verifies real parameter
-bindings, checks rollback on a failing transaction and independently reads
+bindings, checks rollback, probes the SQLite 3.55.0 CLI compatibility path (including
+failed/missing/type-mismatched bindings), and independently reads
 the result using Python's standard SQLite binding.

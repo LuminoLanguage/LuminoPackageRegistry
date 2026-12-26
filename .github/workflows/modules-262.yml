@@ -13,6 +13,8 @@ concurrency:
   cancel-in-progress: false
 env:
   ENGINE: 7acafe739ed8aed7c7ded4bdec617d6d4e97d5d1
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: utf-8
 jobs:
   validate:
     strategy:

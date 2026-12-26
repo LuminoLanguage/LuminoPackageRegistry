@@ -39,7 +39,7 @@ function _bindExpression(value:(any);return:(string)):{
         for (c:(char) in low):{
             if (NOT(c in "0123456789.e+-")):{raise("sqlite: float must be finite")}
         }
-        return x
+        return "CAST("+x+" AS REAL)"
     }
     if (t=="string" OR t=="str" OR t=="char"):{
         return "CAST(X'"+value.smanip.encode("hex")+"' AS TEXT)"
@@ -60,32 +60,65 @@ function _run(database:(string),sql:(string),params:(lst),timeout_ms:(int),reado
     if (database.len()==0 OR database.smanip.lower().smanip.startswith("file:") OR 0 in database.smanip.encode("utf-8")):{raise("sqlite: use a database path, not a URI")}
     if (timeout_ms<1 OR timeout_ms>600000):{raise("sqlite: timeout_ms must be 1..600000")}
     if (params.len()>64):{raise("sqlite: maximum 64 parameters")}
-    var initfile:(string)="/dev/null"
-    if (OS.iswindows()):{initfile="NUL"}
-    list args:(string)=["-batch","-bail","-safe","-init",initfile,"-json","-cmd",".timeout "+timeout_ms.str]
+    list args:(string)=["-batch","-bail","-safe","-json","-cmd",".timeout "+timeout_ms.str]
     if (readonly):{args.append("-readonly")}
     var total:(int)=database.smanip.encode("utf-8").len()+sql.smanip.encode("utf-8").len()
     if (params.len()>0):{
+        ^ SQLite 3.55.0 erroneously exits after .parameter commands under -bail. ^
+        ^ Disable bail only for generated commands, then validate actual bindings. ^
+        args.append("-cmd")
+        args.append(".bail off")
         args.append("-cmd")
         args.append(".parameter init")
+        var probe:(string)="CREATE TEMP TABLE __lumino_check_bound(v INTEGER CHECK(v=1));"
         for (var i:(int)=0,i<params.len(),i++):{
             var expr:(string)=_bindExpression(params[i])
             ^ Only generated numeric/hex SQL expressions are placed in dot commands. ^
             var binding:(string)=".parameter set ?"+(i+1).str+" \""+expr+"\""
-            total+=binding.len()+8
+            var key:(string)="?"+(i+1).str
+            var check:(string)="INSERT INTO __lumino_check_bound SELECT CASE WHEN "+key+" IS expected AND typeof("+key+")=typeof(expected) THEN 1 ELSE 0 END FROM (SELECT "+expr+" AS expected);"
+            probe+=check
+            total+=binding.len()+check.len()+8
             if (total>12000):{raise("sqlite: command line payload limit exceeded")}
             args.append("-cmd")
             args.append(binding)
         }
+        probe+="DROP TABLE __lumino_check_bound;"
+        total+=200
+        args.append("-cmd")
+        args.append(".bail on")
+        args.append("-cmd")
+        args.append(probe)
     }
     if (total>12000):{raise("sqlite: command line payload limit exceeded")}
     args.append("--")
     args.append(database)
     args.append(sql)
-    var proc:(dct)=systcm.exec(_program(),args,timeout_ms)
+    ^ Use an exclusive random temp directory and an empty init file instead of
+      device names NUL and /dev/null, which vary by executable build. ^
+    var temp:(string)=OS.path.join(OS.tempdir(),"lumino-sqlite-"+systcm.secureHex(16))
+    OS.mkdir(temp)
+    var initfile:(string)=OS.path.join(temp,"init.sql")
+    var proc:(dct)={}
+    try:{
+        systcm.atomicWrite(initfile,"")
+        ^ SQLite processes options before SQL; append before the -- separator. ^
+        args.insert(3,"-init")
+        args.insert(4,initfile)
+        proc=systcm.exec(_program(),args,timeout_ms)
+    }finally:{
+        try:{if (OS.path.isfile(initfile)):{OS.remove(initfile)}}except():{}
+        try:{OS.rmdir(temp)}except():{}
+    }
     if (proc["timed_out"]):{raise("sqlite: timeout")}
     if (proc["truncated"]):{raise("sqlite: output exceeded capture limit")}
-    if (proc["code"]!=0):{raise("sqlite: "+proc["stderr"])}
+    if (proc["code"]!=0):{
+        var diagnostic:(string)=proc["stderr"]
+        if (diagnostic==""):{diagnostic=proc["stdout"]}
+        var shortmsg:(string)=""
+        for (var i:(int)=0,i<diagnostic.len() AND i<2048,i++):{shortmsg+=diagnostic[i]}
+        raise("sqlite: process exit "+proc["code"].str+"; "+shortmsg)
+    }
     return proc
 }
 
