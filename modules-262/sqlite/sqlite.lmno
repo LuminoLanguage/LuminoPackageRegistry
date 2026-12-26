@@ -1,0 +1,115 @@
+^ SQLite 3.38+ command-line wrapper, with true ?NNN CLI parameter bindings. ^
+addm //systcm,smanip,OS//
+#[systcm,smanip,OS]#.init()
+
+function available(;return:(bool)):{
+    if (NOT systcm.available()):{return FALSE}
+    return systcm.which("sqlite3")!=VOID
+}
+function _program(;return:(string)):{
+    if (NOT systcm.available()):{raise("sqlite: native process support required")}
+    var path:(any)=systcm.which("sqlite3")
+    if (path==VOID):{raise("sqlite: sqlite3 executable is not on PATH")}
+    return path
+}
+function version(;return:(string)):{
+    var result:(dct)=systcm.exec(_program(),["-version"],5000)
+    if (result["code"]!=0 OR result["truncated"] OR result["timed_out"]):{raise("sqlite: cannot query version")}
+    return result["stdout"].smanip.trim()
+}
+function _checkSql(sql:(string);return:(VOID)):{
+    if (sql.smanip.trim().len()==0):{raise("sqlite: empty SQL")}
+    if (0 in sql.smanip.encode("utf-8")):{raise("sqlite: SQL must not contain NUL")}
+    for (line:(string) in sql.smanip.split("\n")):{
+        if (line.smanip.lstrip().smanip.startswith(".")):{raise("sqlite: CLI dot commands are not SQL")}
+    }
+}
+
+function _bindExpression(value:(any);return:(string)):{
+    var t:(string)=value.type()
+    if (t=="void" OR t=="VOID"):{return "NULL"}
+    if (t=="bool"):{if (value):{return "1"} else ():{return "0"}}
+    if (t=="int"):{
+        if (value< -9223372036854775808 OR value>9223372036854775807):{raise("sqlite: integer outside signed 64-bit range")}
+        return value.str
+    }
+    if (t=="float"):{
+        var x:(string)=value.str
+        var low:(string)=x.smanip.lower()
+        for (c:(char) in low):{
+            if (NOT(c in "0123456789.e+-")):{raise("sqlite: float must be finite")}
+        }
+        return x
+    }
+    if (t=="string" OR t=="str" OR t=="char"):{
+        return "CAST(X'"+value.smanip.encode("hex")+"' AS TEXT)"
+    }
+    if (t=="bytes"):{
+        var digits:(string)="0123456789abcdef"
+        var hex:(string)=""
+        for (b:(int) in value):{
+            hex+=digits[b/%16]+digits[b%16]
+        }
+        return "X'"+hex+"'"
+    }
+    raise("sqlite: unsupported parameter type: "+t)
+}
+
+function _run(database:(string),sql:(string),params:(lst),timeout_ms:(int),readonly:(bool);return:(dct)):{
+    _checkSql(sql)
+    if (database.len()==0 OR database.smanip.lower().smanip.startswith("file:") OR 0 in database.smanip.encode("utf-8")):{raise("sqlite: use a database path, not a URI")}
+    if (timeout_ms<1 OR timeout_ms>600000):{raise("sqlite: timeout_ms must be 1..600000")}
+    if (params.len()>64):{raise("sqlite: maximum 64 parameters")}
+    var initfile:(string)="/dev/null"
+    if (OS.iswindows()):{initfile="NUL"}
+    list args:(string)=["-batch","-bail","-safe","-init",initfile,"-json","-cmd",".timeout "+timeout_ms.str]
+    if (readonly):{args.append("-readonly")}
+    var total:(int)=database.smanip.encode("utf-8").len()+sql.smanip.encode("utf-8").len()
+    if (params.len()>0):{
+        args.append("-cmd")
+        args.append(".parameter init")
+        for (var i:(int)=0,i<params.len(),i++):{
+            var expr:(string)=_bindExpression(params[i])
+            ^ Only generated numeric/hex SQL expressions are placed in dot commands. ^
+            var binding:(string)=".parameter set ?"+(i+1).str+" \""+expr+"\""
+            total+=binding.len()+8
+            if (total>12000):{raise("sqlite: command line payload limit exceeded")}
+            args.append("-cmd")
+            args.append(binding)
+        }
+    }
+    if (total>12000):{raise("sqlite: command line payload limit exceeded")}
+    args.append("--")
+    args.append(database)
+    args.append(sql)
+    var proc:(dct)=systcm.exec(_program(),args,timeout_ms)
+    if (proc["timed_out"]):{raise("sqlite: timeout")}
+    if (proc["truncated"]):{raise("sqlite: output exceeded capture limit")}
+    if (proc["code"]!=0):{raise("sqlite: "+proc["stderr"])}
+    return proc
+}
+
+function execute(database:(string),sql:(string),default(params:(lst)=[]),default(timeout_ms:(int)=30000);return:(dct)):{
+    return _run(database,sql,params,timeout_ms,FALSE)
+}
+function query(database:(string),sql:(string),default(params:(lst)=[]),default(timeout_ms:(int)=30000);return:(lst)):{
+    var proc:(dct)=_run(database,sql,params,timeout_ms,TRUE)
+    var raw:(string)=proc["stdout"].smanip.trim()
+    if (raw==""):{return []}
+    return raw.smanip.list()
+}
+function queryOne(database:(string),sql:(string),default(params:(lst)=[]),default(timeout_ms:(int)=30000);return:(any)):{
+    var rows:(lst)=query(database,sql,params,timeout_ms)
+    if (rows.len()==0):{return VOID}
+    return rows[0]
+}
+function transaction(database:(string),statements:(lst),default(params:(lst)=[]),default(timeout_ms:(int)=30000);return:(dct)):{
+    var batch:(string)="BEGIN IMMEDIATE;\n"
+    if (statements.len()==0):{raise("sqlite: empty transaction")}
+    for (sql:(string) in statements):{
+        _checkSql(sql)
+        batch+=sql+"\n;\n"
+    }
+    batch+="COMMIT;"
+    return execute(database,batch,params,timeout_ms)
+}

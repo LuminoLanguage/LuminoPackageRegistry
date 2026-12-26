@@ -1,0 +1,23 @@
+^ uuid 1.0.0: random RFC UUIDv4 identifiers from the operating system. ^
+addm //systcm//
+systcm.init()
+const version:(string)="1.0.0"
+
+function uuid4(;return:(string)):{return systcm.uuid4()}
+
+^ Validate canonical hyphenated UUID representation (case-insensitive). ^
+function isValid(value:(string);return:(bool)):{
+    if(value.len()!=36):{return FALSE}
+    for(var i:(int)=0,i<36,i++):{
+        if(i==8 OR i==13 OR i==18 OR i==23):{
+            if(value[i]!="-"):{return FALSE}
+        }else():{
+            if(NOT (value[i] in "0123456789abcdefABCDEF")):{return FALSE}
+        }
+    }
+    return TRUE
+}
+function isV4(value:(string);return:(bool)):{
+    if(NOT isValid(value)):{return FALSE}
+    return value[14]=="4" AND value[19] in "89abAB"
+}

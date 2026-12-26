@@ -1,0 +1,62 @@
+^ threading 1.0.0: isolated native workers (Lumino 2.6.2) ^
+addm //multitasks, time, math// as //multitasks: _mt, time: _clock, math: _math//
+#[_mt,_clock,_math]#.init()
+
+function create(target:(any),args:(tuple),default(timeout:(any)=0),default(memory_limit:(int)=0);return:(int)):{
+    var id:(int)=_mt.thread(target,args)
+    var ready:(bool)=FALSE
+    try:{
+        _mt.setTimeout(id,timeout)
+        _mt.setMemoryLimit(id,memory_limit)
+        ready=TRUE
+    }finally:{
+        if(NOT ready):{_mt.release(id)}
+    }
+    return id
+}
+
+function start(id:(int);return:(VOID)):{_mt.start(id)}
+function submit(target:(any),args:(tuple),default(timeout:(any)=0),default(memory_limit:(int)=0);return:(int)):{
+    var id:(int)=create(target,args,timeout,memory_limit)
+    var started:(bool)=FALSE
+    try:{
+        _mt.start(id)
+        started=TRUE
+    }finally:{
+        if(NOT started):{_mt.release(id)}
+    }
+    return id
+}
+function join(id:(int);return:(VOID)):{_mt.join(id)}
+function status(id:(int);return:(string)):{return _mt.status(id)}
+function result(id:(int);return:(any)):{return _mt.result(id)}
+function getError(id:(int);return:(string)):{return _mt.getError(id)}
+function cancel(id:(int);return:(bool)):{return _mt.stop(id)}
+function release(id:(int);return:(VOID)):{_mt.release(id)}
+function isAlive(id:(int);return:(bool)):{return _mt.isAlive(id)}
+function done(id:(int);return:(bool)):{
+    var state:(string)=_mt.status(id)
+    return state=="DONE" OR state=="FAILED" OR state=="CANCELLED"
+}
+function wait(id:(int),default(timeout:(any)=0);return:(bool)):{
+    if(NOT _math.isfinite(timeout) OR timeout<0 OR timeout>86400):{
+        raise("ThreadingError: wait timeout must be 0..86400 seconds")
+    }
+    if(_mt.status(id)=="CREATED"):{raise("ThreadingError: task not started")}
+    var begin:(float)=_clock.start()
+    while(NOT done(id)):{
+        var left:(float)=timeout-_clock.end(begin)
+        if(left<=0):{return FALSE}
+        if(left>0.005):{left=0.005}
+        _clock.sleep(left)
+    }
+    return TRUE
+}
+function setTimeout(id:(int),seconds:(any);return:(VOID)):{_mt.setTimeout(id,seconds)}
+function setMemoryLimit(id:(int),bytes_limit:(int);return:(VOID)):{_mt.setMemoryLimit(id,bytes_limit)}
+function memoryUsage(id:(int);return:(int)):{return _mt.memoryUsage(id)}
+function memoryPeak(id:(int);return:(int)):{return _mt.memoryPeak(id)}
+function cpu_count(;return:(int)):{return _mt.cpu_count()}
+function poolSize(;return:(int)):{return _mt.poolSize()}
+function poolLimit(;return:(int)):{return _mt.poolLimit()}
+function active(;return:(lst)):{return _mt.active()}

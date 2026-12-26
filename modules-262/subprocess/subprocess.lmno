@@ -1,0 +1,43 @@
+^ subprocess 1.0.0: safe structured subprocess execution through systcm. ^
+addm //systcm//
+systcm.init()
+
+const version:(string)="1.0.0"
+
+function available(;return:(bool)):{return systcm.available()}
+function which(program:(string);return:(any)):{return systcm.which(program)}
+function pid(;return:(int)):{return systcm.pid()}
+
+^ Structured argv; no implicit shell. ^
+function run(program:(string),argv:(any),timeout_ms:(int).default(30000),cwd:(string).default("");return:(dct)):{
+    return systcm.exec(program,argv,timeout_ms,cwd)
+}
+function exec(program:(string),argv:(any),timeout_ms:(int).default(30000),cwd:(string).default("");return:(dct)):{
+    return run(program,argv,timeout_ms,cwd)
+}
+^ Explicit shell execution. Never concatenate untrusted input into command. ^
+function shell(command:(string),timeout_ms:(int).default(30000),cwd:(string).default("");return:(dct)):{
+    return systcm.run(command,timeout_ms,cwd)
+}
+function checkCall(program:(string),argv:(any),timeout_ms:(int).default(30000),cwd:(string).default("");return:(dct)):{
+    var result:(dct)=run(program,argv,timeout_ms,cwd)
+    if(result["code"]!=0 OR result["timed_out"]):{raise("subprocess: child failed")}
+    return result
+}
+function checkOutput(program:(string),argv:(any),timeout_ms:(int).default(30000),cwd:(string).default("");return:(string)):{
+    var result:(dct)=checkCall(program,argv,timeout_ms,cwd)
+    if(result["stdout_truncated"]):{raise("subprocess: stdout capture truncated")}
+    return result["stdout"]
+}
+
+function spawn(program:(string),argv:(any),timeout_ms:(int).default(30000),cwd:(string).default("");return:(int)):{
+    return systcm.spawn(program,argv,timeout_ms,cwd)
+}
+function spawnShell(command:(string),timeout_ms:(int).default(30000),cwd:(string).default("");return:(int)):{
+    return systcm.spawnShell(command,timeout_ms,cwd)
+}
+function poll(job:(int);return:(dct)):{return systcm.poll(job)}
+function wait(job:(int);return:(dct)):{return systcm.wait(job)}
+function cancel(job:(int);return:(bool)):{return systcm.cancel(job)}
+function release(job:(int);return:(VOID)):{systcm.release(job)}
+function jobCount(;return:(int)):{return systcm.jobCount()}

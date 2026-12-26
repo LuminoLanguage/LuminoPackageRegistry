@@ -1,0 +1,260 @@
+^ LumDB 1.0.0. Standalone key-value snapshots, not the old .lmdb format. ^
+addm //systcm,filemgr,smanip,math//
+#[systcm,filemgr,smanip,math]#.init()
+
+const _MAX_FILE:(int)=1048576
+const _HEADER:(int)=20
+const _MAX_KEY:(int)=65535
+const _MAX_RECORDS:(int)=4096
+const _MAX_INT_TEXT:(int)=4096
+const _MAGIC:(string)="LUMDB001"
+
+function _path(path:(string);return:(string)):{
+    if(path==""):{raise("lumdb: empty path")}
+    if(filemgr.islink(path)):{raise("lumdb: symbolic link destination refused")}
+    var canonical:(string)=filemgr.resolve(path)
+    if(canonical.smanip.lower().smanip.endswith(".lumdb.lock")):{raise("lumdb: reserved lock file suffix")}
+    if(filemgr.exists(canonical) AND NOT filemgr.isfile(canonical)):{raise("lumdb: expected a regular database file")}
+    return canonical
+}
+function _lock(path:(string),ms:(int);return:(int)):{
+    var handle:(any)=systcm.lockFile(path+".lumdb.lock",ms)
+    if(handle==VOID):{raise("lumdb: lock contention")}
+    return handle
+}
+function _key(key:(string);return:(bytes)):{
+    var raw:(bytes)=key.smanip.encode("utf-8")
+    if(raw.len()>_MAX_KEY):{raise("lumdb: key too long")}
+    return raw
+}
+function _checksum(raw:(bytes),start:(int);return:(int)):{
+    var h:(int)=2166136261
+    var n:(int)=raw.len()
+    for(var i:(int)=start,i<n,i++):{
+        h=((h XOR raw[i])*16777619) BAND 4294967295
+    }
+    return h
+}
+function _readText(p:(int),offset:(int),size:(int);return:(string)):{
+    var s:(string)=systcm.readString(systcm.ptrAdd(p,offset),size)
+    var valid:(bytes)=s.smanip.encode("utf-8")
+    if(valid.len()!=size):{raise("lumdb: malformed UTF-8")}
+    return s
+}
+function _readValue(p:(int),offset:(int),size:(int),tag:(int);return:(any)):{
+    if(tag==0 OR tag==3 OR tag==4):{
+        if(size!=0):{raise("lumdb: invalid scalar length")}
+        if(tag==0):{return VOID}
+        return tag==4
+    }
+    if(tag==1):{return _readText(p,offset,size)}
+    if(tag==2):{
+        if(size<1 OR size>_MAX_INT_TEXT):{raise("lumdb: invalid integer length")}
+        var s:(string)=_readText(p,offset,size)
+        var v:(int)=s.smanip.int()
+        if(v.str!=s):{raise("lumdb: noncanonical integer")}
+        return v
+    }
+    if(tag==5):{
+        if(size!=8):{raise("lumdb: invalid float length")}
+        var f:(float)=systcm.loadF64(systcm.ptrAdd(p,offset))
+        if(NOT math.isfinite(f)):{raise("lumdb: nonfinite float")}
+        return f
+    }
+    if(tag==6):{return systcm.readBytes(systcm.ptrAdd(p,offset),size)}
+    raise("lumdb: unknown value tag")
+    return VOID
+}
+function _load(path:(string);return:(dct)):{
+    if(NOT filemgr.isfile(path) OR filemgr.islink(path)):{raise("lumdb: database not found or not a regular file")}
+    var n:(int)=filemgr.size(path)
+    if(n<_HEADER OR n>_MAX_FILE):{raise("lumdb: invalid database size")}
+    var raw:(bytes)=filemgr.readbytes(path)
+    if(raw.len()!=n):{raise("lumdb: file changed during read")}
+    var p:(int)=systcm.malloc(n)
+    try:{
+        systcm.writeBytes(p,raw)
+        if(systcm.readString(p,8)!=_MAGIC):{raise("lumdb: invalid database header")}
+        var records:(int)=systcm.loadU32(systcm.ptrAdd(p,8))
+        var declared:(int)=systcm.loadU32(systcm.ptrAdd(p,12))
+        var checksum:(int)=systcm.loadU32(systcm.ptrAdd(p,16))
+        if(records>_MAX_RECORDS OR declared!=n-_HEADER OR records*9>declared):{raise("lumdb: invalid record count or payload length")}
+        if(_checksum(raw,_HEADER)!=checksum):{raise("lumdb: checksum mismatch")}
+        var db:(dct)={}
+        var pos:(int)=_HEADER
+        for(var i:(int)=0,i<records,i++):{
+            if(n-pos<9):{raise("lumdb: truncated record header")}
+            var keySize:(int)=systcm.loadU32(systcm.ptrAdd(p,pos))
+            var tag:(int)=systcm.loadU8(systcm.ptrAdd(p,pos+4))
+            var valueSize:(int)=systcm.loadU32(systcm.ptrAdd(p,pos+5))
+            pos+=9
+            if(keySize>_MAX_KEY OR keySize>n-pos):{raise("lumdb: invalid key length")}
+            var key:(string)=_readText(p,pos,keySize)
+            pos+=keySize
+            if(key in db):{raise("lumdb: duplicate key")}
+            if(valueSize>n-pos):{raise("lumdb: invalid value length")}
+            db[key]=_readValue(p,pos,valueSize,tag)
+            pos+=valueSize
+        }
+        if(pos!=n):{raise("lumdb: trailing data")}
+        return db
+    }finally:{systcm.free(p)}
+}
+function _value(value:(any);return:(tuple)):{
+    var kind:(string)=value.type()
+    if(kind=="void"):{return (0,0,VOID)}
+    if(kind=="bool"):{
+        if(value):{return (4,0,VOID)}
+        return (3,0,VOID)
+    }
+    if(kind=="string" OR kind=="char"):{
+        var raw:(bytes)=value.smanip.encode("utf-8")
+        return (1,raw.len(),raw)
+    }
+    if(kind=="int"):{
+        var text:(string)=value.str
+        var raw:(bytes)=text.smanip.encode("utf-8")
+        if(raw.len()>_MAX_INT_TEXT):{raise("lumdb: integer too long")}
+        return (2,raw.len(),raw)
+    }
+    if(kind=="float"):{
+        if(NOT math.isfinite(value)):{raise("lumdb: nonfinite float")}
+        return (5,8,value)
+    }
+    if(kind=="bytes"):{return (6,value.len(),value)}
+    raise("lumdb: unsupported value type")
+    return (0,0,VOID)
+}
+function _save(path:(string),db:(dct);return:(VOID)):{
+    if(db.len()>_MAX_RECORDS):{raise("lumdb: too many keys")}
+    var entries:(lst)=[]
+    var size:(int)=_HEADER
+    for(k:(string) in db.keys()):{
+        var keyRaw:(bytes)=_key(k)
+        var info:(tuple)=_value(db[k])
+        size+=9+keyRaw.len()+info[1]
+        if(size>_MAX_FILE):{raise("lumdb: database exceeds 1 MiB")}
+        entries.append((keyRaw,info))
+    }
+    var p:(int)=systcm.malloc(size)
+    try:{
+        systcm.writeString(p,_MAGIC)
+        systcm.store32(systcm.ptrAdd(p,8),entries.len())
+        systcm.store32(systcm.ptrAdd(p,12),size-_HEADER)
+        var pos:(int)=_HEADER
+        for(item:(tuple) in entries):{
+            var keyRaw:(bytes)=item[0]
+            var info:(tuple)=item[1]
+            systcm.store32(systcm.ptrAdd(p,pos),keyRaw.len())
+            systcm.store8(systcm.ptrAdd(p,pos+4),info[0])
+            systcm.store32(systcm.ptrAdd(p,pos+5),info[1])
+            pos+=9
+            systcm.writeBytes(systcm.ptrAdd(p,pos),keyRaw)
+            pos+=keyRaw.len()
+            if(info[0]==5):{systcm.storeF64(systcm.ptrAdd(p,pos),info[2])}
+            else(if(info[1]>0)):{systcm.writeBytes(systcm.ptrAdd(p,pos),info[2])}
+            pos+=info[1]
+        }
+        var raw:(bytes)=systcm.readBytes(p,size)
+        systcm.store32(systcm.ptrAdd(p,16),_checksum(raw,_HEADER))
+        raw=systcm.readBytes(p,size)
+        var result:(dct)=systcm.atomicWrite(path,raw)
+        if(NOT result["committed"] OR result["bytes"]!=size):{raise("lumdb: commit failed")}
+    }finally:{systcm.free(p)}
+}
+function create(path:(string),default(timeout_ms:(int)=5000);return:(VOID)):{
+    var dest:(string)=_path(path)
+    var handle:(int)=_lock(dest,timeout_ms)
+    try:{
+        if(filemgr.exists(dest) OR filemgr.islink(dest)):{raise("lumdb: refusing to overwrite an existing file")}
+        _save(dest,{})
+    }finally:{systcm.unlockFile(handle)}
+}
+function put(path:(string),key:(string),value:(any),default(timeout_ms:(int)=5000);return:(VOID)):{
+    _key(key)
+    _value(value)
+    var dest:(string)=_path(path)
+    var handle:(int)=_lock(dest,timeout_ms)
+    try:{
+        var db:(dct)=_load(dest)
+        db[key]=value
+        _save(dest,db)
+    }finally:{systcm.unlockFile(handle)}
+}
+function remove(path:(string),key:(string),default(timeout_ms:(int)=5000);return:(bool)):{
+    _key(key)
+    var dest:(string)=_path(path)
+    var handle:(int)=_lock(dest,timeout_ms)
+    try:{
+        var db:(dct)=_load(dest)
+        if(NOT (key in db)):{return FALSE}
+        db.del(key)
+        _save(dest,db)
+        return TRUE
+    }finally:{systcm.unlockFile(handle)}
+}
+function readAll(path:(string),default(timeout_ms:(int)=5000);return:(dct)):{
+    var dest:(string)=_path(path)
+    var handle:(int)=_lock(dest,timeout_ms)
+    try:{return _load(dest)}
+    finally:{systcm.unlockFile(handle)}
+}
+function get(path:(string),key:(string),default(fallback:(any)=VOID),default(timeout_ms:(int)=5000);return:(any)):{
+    _key(key)
+    var db:(dct)=readAll(path,timeout_ms)
+    if(key in db):{return db[key]}
+    return fallback
+}
+function has(path:(string),key:(string),default(timeout_ms:(int)=5000);return:(bool)):{
+    _key(key)
+    var db:(dct)=readAll(path,timeout_ms)
+    return key in db
+}
+function keys(path:(string),default(timeout_ms:(int)=5000);return:(lst)):{
+    var db:(dct)=readAll(path,timeout_ms)
+    return db.keys()
+}
+function count(path:(string),default(timeout_ms:(int)=5000);return:(int)):{
+    var db:(dct)=readAll(path,timeout_ms)
+    return db.len()
+}
+function verify(path:(string),default(timeout_ms:(int)=5000);return:(bool)):{
+    readAll(path,timeout_ms)
+    return TRUE
+}
+^ Apply all supplied key/value updates in a single committed snapshot. ^
+function putMany(path:(string),updates:(dct),default(timeout_ms:(int)=5000);return:(VOID)):{
+    for(k:(any) in updates.keys()):{
+        if(k.type()!="string"):{raise("lumdb: keys must be strings")}
+        _key(k)
+        _value(updates[k])
+    }
+    var dest:(string)=_path(path)
+    var handle:(int)=_lock(dest,timeout_ms)
+    try:{
+        var db:(dct)=_load(dest)
+        for(k:(string) in updates.keys()):{db[k]=updates[k]}
+        _save(dest,db)
+    }finally:{systcm.unlockFile(handle)}
+}
+^ Atomic read-modify-write for integer counters; missing keys begin at zero. ^
+function increment(path:(string),key:(string),default(delta:(int)=1),default(timeout_ms:(int)=5000);return:(int)):{
+    _key(key)
+    var dest:(string)=_path(path)
+    var handle:(int)=_lock(dest,timeout_ms)
+    try:{
+        var db:(dct)=_load(dest)
+        var current:(int)=0
+        if(key in db):{
+            if(db[key].type()!="int"):{raise("lumdb: counter must be an integer")}
+            current=db[key]
+        }
+        current+=delta
+        db[key]=current
+        _save(dest,db)
+        return current
+    }finally:{systcm.unlockFile(handle)}
+}
+function delete(path:(string),key:(string),default(timeout_ms:(int)=5000);return:(bool)):{
+    return remove(path,key,timeout_ms)
+}

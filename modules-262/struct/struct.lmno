@@ -1,0 +1,147 @@
+^ struct 1.0.0 - explicit little-endian binary records, no native alignment ^
+addm //systcm,math//
+#[systcm,math]#.init()
+var version:(string)="1.0.0"
+function _width(code:(string);return:(int)):{
+    if(code=="b"):{return 1}
+    if(code=="B"):{return 1}
+    if(code=="h"):{return 2}
+    if(code=="H"):{return 2}
+    if(code=="i"):{return 4}
+    if(code=="I"):{return 4}
+    if(code=="q"):{return 8}
+    if(code=="Q"):{return 8}
+    if(code=="f"):{return 4}
+    if(code=="d"):{return 8}
+    if(code=="x" OR code=="?"):{return 1}
+    raise("struct: unsupported format code")
+    return 0
+}
+function _plan(fmt:(string);return:(dct)):{
+    if(fmt.len()>4096):{raise("struct: format too long")}
+    var i:(int)=0
+    if(fmt.len()>0 AND fmt[0]=="<"):{i++}
+    list fields:(any)=[]
+    var total:(int)=0
+    var items:(int)=0
+    while(i<fmt.len()):{
+        var repeats:(int)=0
+        var digits:(bool)=FALSE
+        while(i<fmt.len() AND fmt[i] in "0123456789"):{
+            digits=TRUE
+            var digit:(string)=fmt[i]
+            repeats=repeats*10+digit.int
+            if(repeats>1048576):{raise("struct: repeat count too large")}
+            i++
+        }
+        if(i>=fmt.len()):{raise("struct: missing format code")}
+        if(NOT digits):{repeats=1}
+        var code:(string)=fmt[i]
+        i++
+        var width:(int)=_width(code)
+        total+=width*repeats
+        if(code!="x"):{items+=repeats}
+        if(total>1048576 OR items>131072):{raise("struct: record exceeds size or field count limit")}
+        fields.append({"code":code,"width":width,"repeats":repeats})
+    }
+    return {"size":total,"arity":items,"fields":fields}
+}
+function calcsize(fmt:(string);return:(int)):{return _plan(fmt)["size"]}
+function arity(fmt:(string);return:(int)):{return _plan(fmt)["arity"]}
+function _checked(code:(string),value:(any);return:(any)):{
+    if(code=="?"):{
+        if(value.type()!="bool"):{raise("struct: expected bool")}
+        if(value):{return 1}
+        return 0
+    }
+    if(code=="f" OR code=="d"):{
+        if(value.type()!="float" AND value.type()!="int"):{raise("struct: expected a numeric value")}
+        var converted:(float)=value.float
+        if(NOT math.isfinite(converted)):{raise("struct: nonfinite float")}
+        if(code=="f" AND math.fabs(converted)>3.402823466e38):{raise("struct: f32 overflow")}
+        return converted
+    }
+    if(value.type()!="int"):{raise("struct: expected an integer")}
+    var bits:(int)=_width(code)*8
+    if(code in "bhiq"):{
+        var bound:(int)=2**(bits-1)
+        if(value< -bound OR value>=bound):{raise("struct: signed integer out of range")}
+    }
+    else():{
+        if(value<0 OR value>=2**bits):{raise("struct: unsigned integer out of range")}
+    }
+    return value
+}
+function _store(code:(string),pointer:(tuple),value:(any);return:(VOID)):{
+    var checked:(any)=_checked(code,value)
+    if(code=="?"):{systcm.store8(pointer,checked) return VOID}
+    if(code=="b"):{systcm.store8(pointer,checked) return VOID}
+    if(code=="B"):{systcm.store8(pointer,checked) return VOID}
+    if(code=="h"):{systcm.store16(pointer,checked) return VOID}
+    if(code=="H"):{systcm.store16(pointer,checked) return VOID}
+    if(code=="i"):{systcm.store32(pointer,checked) return VOID}
+    if(code=="I"):{systcm.store32(pointer,checked) return VOID}
+    if(code=="q"):{systcm.store64(pointer,checked) return VOID}
+    if(code=="Q"):{systcm.store64(pointer,checked) return VOID}
+    if(code=="f"):{systcm.storeF32(pointer,checked) return VOID}
+    if(code=="d"):{systcm.storeF64(pointer,checked) return VOID}
+    raise("struct: unsupported format code")
+}
+function _load(code:(string),pointer:(tuple);return:(any)):{
+    if(code=="?"):{return systcm.load8(pointer)!=0}
+    if(code=="b"):{return systcm.loadI8(pointer)}
+    if(code=="B"):{return systcm.loadU8(pointer)}
+    if(code=="h"):{return systcm.loadI16(pointer)}
+    if(code=="H"):{return systcm.loadU16(pointer)}
+    if(code=="i"):{return systcm.loadI32(pointer)}
+    if(code=="I"):{return systcm.loadU32(pointer)}
+    if(code=="q"):{return systcm.loadI64(pointer)}
+    if(code=="Q"):{return systcm.loadU64(pointer)}
+    if(code=="f"):{return systcm.loadF32(pointer)}
+    if(code=="d"):{return systcm.loadF64(pointer)}
+    raise("struct: unsupported format code")
+    return VOID
+}
+function pack(fmt:(string),values:(any);return:(bytes)):{
+    if(values.type()!="lst" AND values.type()!="tuple"):{raise("struct: expected list or tuple")}
+    var plan:(dct)=_plan(fmt)
+    if(values.len()!=plan["arity"]):{raise("struct: wrong number of values")}
+    if(plan["size"]==0):{return bytes([])}
+    var buffer:(int)=systcm.malloc(plan["size"])
+    try:{
+        var offset:(int)=0
+        var pos:(int)=0
+        for(field:(dct) in plan["fields"]):{
+            if(field["code"]=="x"):{offset+=field["repeats"]}
+            else():{
+                for(var i:(int)=0,i<field["repeats"],i++):{
+                    _store(field["code"],systcm.ptrAdd(buffer,offset),values[pos])
+                    pos++
+                    offset+=field["width"]
+                }
+            }
+        }
+        return systcm.readBytes(buffer,plan["size"])
+    }finally:{systcm.free(buffer)}
+}
+function unpack(fmt:(string),data:(bytes);return:(lst)):{
+    var plan:(dct)=_plan(fmt)
+    if(data.len()!=plan["size"]):{raise("struct: wrong input size")}
+    if(plan["size"]==0):{return []}
+    var buffer:(int)=systcm.malloc(plan["size"])
+    try:{
+        systcm.writeBytes(buffer,data)
+        list result:(any)=[]
+        var offset:(int)=0
+        for(field:(dct) in plan["fields"]):{
+            if(field["code"]=="x"):{offset+=field["repeats"]}
+            else():{
+                for(var i:(int)=0,i<field["repeats"],i++):{
+                    result.append(_load(field["code"],systcm.ptrAdd(buffer,offset)))
+                    offset+=field["width"]
+                }
+            }
+        }
+        return result
+    }finally:{systcm.free(buffer)}
+}

@@ -1,0 +1,99 @@
+^ concurrent 1.0.0: pooled isolated workers and bounded channels ^
+addm //multitasks, math// as //multitasks: _mt, math: _math//
+#[_mt,_math]#.init()
+
+^ Internal helper: configure before scheduling, release on configuration error. ^
+function _prepare(target:(any),args:(tuple),timeout:(any),memory_limit:(int);return:(int)):{
+    var id:(int)=_mt.thread(target,args)
+    var ready:(bool)=FALSE
+    try:{
+        _mt.setTimeout(id,timeout)
+        _mt.setMemoryLimit(id,memory_limit)
+        ready=TRUE
+    }finally:{
+        if(NOT ready):{_mt.release(id)}
+    }
+    return id
+}
+function submit(target:(any),args:(tuple),default(timeout:(any)=0),default(memory_limit:(int)=0);return:(int)):{
+    var id:(int)=_prepare(target,args,timeout,memory_limit)
+    var started:(bool)=FALSE
+    try:{
+        _mt.start(id)
+        started=TRUE
+    }finally:{
+        if(NOT started):{_mt.release(id)}
+    }
+    return id
+}
+function join(id:(int);return:(VOID)):{_mt.join(id)}
+function result(id:(int);return:(any)):{return _mt.result(id)}
+function status(id:(int);return:(string)):{return _mt.status(id)}
+function getError(id:(int);return:(string)):{return _mt.getError(id)}
+function cancel(id:(int);return:(bool)):{return _mt.stop(id)}
+function release(id:(int);return:(VOID)):{_mt.release(id)}
+function done(id:(int);return:(bool)):{
+    var state:(string)=_mt.status(id)
+    return state=="DONE" OR state=="FAILED" OR state=="CANCELLED"
+}
+function poolSize(;return:(int)):{return _mt.poolSize()}
+function poolLimit(;return:(int)):{return _mt.poolLimit()}
+function cpu_count(;return:(int)):{return _mt.cpu_count()}
+
+^ Wait for these IDs only; preserve input order, leave ownership to caller. ^
+function gather(ids:(lst);return:(lst)):{
+    list output:(any)=[]
+    for(id:(int) in ids):{_mt.join(id)}
+    for(id:(int) in ids):{output.append(_mt.result(id))}
+    return output
+}
+
+^ Map owns only its own task IDs. In normal/exceptional exit, drain and release. ^
+function map(target:(any),items:(lst),default(max_in_flight:(int)=16),default(timeout:(any)=0),default(memory_limit:(int)=0);return:(lst)):{
+    if(max_in_flight<1 OR max_in_flight>1024):{
+        raise("ConcurrentError: max_in_flight must be 1..1024")
+    }
+    if(NOT _math.isfinite(timeout) OR timeout<0 OR timeout>86400):{
+        raise("ConcurrentError: timeout must be 0..86400 seconds")
+    }
+    if(memory_limit<0 OR memory_limit>18446744073709551615):{
+        raise("ConcurrentError: invalid memory limit")
+    }
+    list output:(any)=[]
+    var offset:(int)=0
+    while(offset<items.len()):{
+        list owned:(int)=[]
+        var stop_at:(int)=offset+max_in_flight
+        if(stop_at>items.len()):{stop_at=items.len()}
+        try:{
+            for(var i:(int)=offset,i<stop_at,i++):{
+                var id:(int)=_prepare(target,(items[i],),timeout,memory_limit)
+                owned.append(id)
+                _mt.start(id)
+            }
+            for(id:(int) in owned):{
+                _mt.join(id)
+                output.append(_mt.result(id))
+            }
+        }finally:{
+            ^ Cancel only unfinished tasks from this batch. ^
+            for(id:(int) in owned):{
+                var state:(string)=_mt.status(id)
+                if(state=="CREATED" OR state=="RUNNING"):{_mt.stop(id)}
+            }
+            for(id:(int) in owned):{
+                if(_mt.status(id)=="RUNNING"):{_mt.join(id)}
+                _mt.release(id)
+            }
+        }
+        offset=stop_at
+    }
+    return output
+}
+function channel(default(capacity:(int)=1);return:(int)):{return _mt.channel(capacity)}
+function send(id:(int),value:(any),default(timeout:(any)=0);return:(bool)):{return _mt.send(id,value,timeout)}
+function receive(id:(int),default(timeout:(any)=0);return:(tuple)):{return _mt.receive(id,timeout)}
+function close(id:(int);return:(bool)):{return _mt.close(id)}
+function channelSize(id:(int);return:(int)):{return _mt.channelSize(id)}
+function channelClosed(id:(int);return:(bool)):{return _mt.channelClosed(id)}
+function releaseChannel(id:(int);return:(VOID)):{_mt.releaseChannel(id)}

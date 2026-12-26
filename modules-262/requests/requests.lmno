@@ -1,0 +1,120 @@
+^ Text HTTP client over cURL 7.83+, no shell or package DLL. ^
+addm //systcm, smanip//
+#[systcm,smanip]#.init()
+
+function available(;return:(bool)):{
+    if (NOT systcm.available()):{return FALSE}
+    return systcm.which("curl")!=VOID
+}
+
+function _program(;return:(string)):{
+    if (NOT systcm.available()):{raise("requests: native process support is required")}
+    var path:(any)=systcm.which("curl")
+    if (path==VOID):{raise("requests: cURL executable is not on PATH")}
+    return path
+}
+
+function _checkHeader(name:(string),value:(string);return:(VOID)):{
+    var allowed:(string)="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#$%&'*+-.^_`|~"
+    if (name.len()==0):{raise("requests: empty header name")}
+    for (c:(char) in name):{
+        if (NOT(c in allowed)):{raise("requests: invalid header name")}
+    }
+    var data:(bytes)=value.smanip.encode("utf-8")
+    for (b:(int) in data):{
+        if ((b<32 AND b!=9) OR b==127):{raise("requests: invalid header value")}
+    }
+}
+
+function request(method:(string),url:(string),default(headers:(dct)={}),default(data:(string)=""),default(timeout_ms:(int)=30000);return:(dct)):{
+    method=method.smanip.upper()
+    if (NOT(method in ["GET","POST","PUT","PATCH","DELETE","HEAD","OPTIONS"])):{raise("requests: unsupported method")}
+    var lower:(string)=url.smanip.lower()
+    if (NOT(lower.smanip.startswith("http://") OR lower.smanip.startswith("https://"))):{raise("requests: only http and https URLs are supported")}
+    if (timeout_ms<1 OR timeout_ms>600000):{raise("requests: timeout_ms must be 1..600000")}
+    var urlBytes:(bytes)=url.smanip.encode("utf-8")
+    for (b:(int) in urlBytes):{
+        if (b<=32 OR b==127):{raise("requests: URL must not contain raw whitespace/control characters")}
+    }
+    var dataBytes:(bytes)=data.smanip.encode("utf-8")
+    if (0 in dataBytes):{raise("requests: request text must not contain NUL")}
+    if (method=="HEAD" AND data.len()>0):{raise("requests: HEAD cannot have a body")}
+    var total:(int)=urlBytes.len()+dataBytes.len()
+    var marker:(string)="__LUMINO_HTTP_"+systcm.secureHex(16)+"__"
+    var seconds:(float)=timeout_ms/1000.0
+    list args:(string)=["--disable","--silent","--show-error","--globoff","--proto","=http,https","--proto-redir","=http,https","--max-filesize","7340032","--max-time",seconds.str,"--connect-timeout",seconds.str]
+    if (method=="HEAD"):{args.append("--head")}
+    else ():{args.append("--request") args.append(method)}
+    for (name:(string) in headers.keys()):{
+        if (headers[name].type()!="string"):{raise("requests: header value must be text")}
+        var value:(string)=headers[name]
+        _checkHeader(name,value)
+        total+=name.smanip.encode("utf-8").len()+value.smanip.encode("utf-8").len()+16
+        args.append("--header")
+        if (value.len()==0):{args.append(name+";")}
+        else ():{args.append(name+": "+value)}
+    }
+    if (total>12000 OR headers.len()>64):{raise("requests: command line payload limit exceeded")}
+    if (data.len()>0 OR method=="POST" OR method=="PUT" OR method=="PATCH"):{
+        args.append("--data-raw")
+        args.append(data)
+    }
+    args.append("--write-out")
+    args.append(marker+"%{http_code}%{header_json}")
+    args.append("--url")
+    args.append(url)
+    var proc:(dct)=systcm.exec(_program(),args,timeout_ms)
+    var body:(string)=proc["stdout"]
+    var status:(int)=0
+    var response_headers:(dct)={}
+    var parsed:(bool)=FALSE
+    var parts:(lst)=body.smanip.split(marker)
+    if (parts.len()==2 AND NOT proc["stdout_truncated"]):{
+        var trailer:(string)=parts[1]
+        if (trailer.len()>=4 AND trailer[3]=="{" AND trailer[0:3].smanip.isdigit()):{
+            status=trailer[0:3].int()
+            body=parts[0]
+            try:{
+                response_headers=trailer[3:trailer.len()].smanip.dict()
+                parsed=TRUE
+            }except():{
+                parsed=FALSE
+            }
+        }
+    }
+    if (method=="HEAD"):{body=""}
+    var transport_ok:(bool)=proc["code"]==0 AND NOT proc["timed_out"] AND NOT proc["truncated"] AND parsed AND status>=100 AND status<=599
+    var err:(string)=proc["stderr"]
+    if (NOT parsed AND proc["code"]==0):{err+="\nrequests: missing/invalid cURL metadata (requires cURL 7.83+)"}    
+    return {"text":body,"body":body,"status_code":status,"headers":response_headers,"ok":transport_ok AND status>=200 AND status<400,"transport_ok":transport_ok,"return_code":proc["code"],"error":err,"timed_out":proc["timed_out"],"truncated":proc["truncated"],"elapsed_ms":proc["elapsed_ms"]}
+}
+
+function get(url:(string),default(headers:(dct)={}),default(timeout_ms:(int)=30000);return:(dct)):{
+    return request("GET",url,headers,"",timeout_ms)
+}
+function post(url:(string),default(data:(string)=""),default(headers:(dct)={}),default(timeout_ms:(int)=30000);return:(dct)):{
+    return request("POST",url,headers,data,timeout_ms)
+}
+function put(url:(string),default(data:(string)=""),default(headers:(dct)={}),default(timeout_ms:(int)=30000);return:(dct)):{
+    return request("PUT",url,headers,data,timeout_ms)
+}
+function patch(url:(string),default(data:(string)=""),default(headers:(dct)={}),default(timeout_ms:(int)=30000);return:(dct)):{
+    return request("PATCH",url,headers,data,timeout_ms)
+}
+function delete(url:(string),default(headers:(dct)={}),default(timeout_ms:(int)=30000);return:(dct)):{
+    return request("DELETE",url,headers,"",timeout_ms)
+}
+function head(url:(string),default(headers:(dct)={}),default(timeout_ms:(int)=30000);return:(dct)):{
+    return request("HEAD",url,headers,"",timeout_ms)
+}
+function options(url:(string),default(headers:(dct)={}),default(timeout_ms:(int)=30000);return:(dct)):{
+    return request("OPTIONS",url,headers,"",timeout_ms)
+}
+function raiseForStatus(response:(dct);return:(VOID)):{
+    if (NOT response["transport_ok"]):{raise("requests: HTTP transport failed (cURL code "+response["return_code"].str+")")}
+    if (NOT response["ok"]):{raise("requests: HTTP status "+response["status_code"].str)}
+}
+function decodeJson(response:(dct);return:(any)):{
+    raiseForStatus(response)
+    return response["text"].smanip.value()
+}

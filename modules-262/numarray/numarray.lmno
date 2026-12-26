@@ -1,0 +1,179 @@
+^ numarray 1.0.0 - typed little-endian arrays on systcm owned native memory ^
+addm //systcm,math//
+#[systcm,math]#.init()
+var version:(string)="1.0.0"
+dict _arrays={}
+var _next:(int)=1
+function _width(kind:(string);return:(int)):{
+    if(kind=="i8"):{return 1}
+    if(kind=="u8"):{return 1}
+    if(kind=="i16"):{return 2}
+    if(kind=="u16"):{return 2}
+    if(kind=="i32"):{return 4}
+    if(kind=="u32"):{return 4}
+    if(kind=="i64"):{return 8}
+    if(kind=="u64"):{return 8}
+    if(kind=="f32"):{return 4}
+    if(kind=="f64"):{return 8}
+    raise("numarray: unknown dtype")
+    return 0
+}
+function _checked(kind:(string),value:(any);return:(any)):{
+    if(kind=="f32" OR kind=="f64"):{
+        if(value.type()!="float" AND value.type()!="int"):{raise("numarray: expected a numeric value")}
+        var converted:(float)=value.float
+        if(NOT math.isfinite(converted)):{raise("numarray: nonfinite float")}
+        if(kind=="f32" AND math.fabs(converted)>3.402823466e38):{raise("numarray: f32 overflow")}
+        return converted
+    }
+    if(value.type()!="int"):{raise("numarray: expected an integer")}
+    var bits:(int)=_width(kind)*8
+    if(kind[0]=="i"):{
+        var bound:(int)=2**(bits-1)
+        if(value< -bound OR value>=bound):{raise("numarray: signed integer out of range")}
+    }
+    else():{
+        if(value<0 OR value>=2**bits):{raise("numarray: unsigned integer out of range")}
+    }
+    return value
+}
+function _record(id:(int);return:(dct)):{
+    if(NOT(id in _arrays)):{raise("numarray: unknown or closed array")}
+    return _arrays[id]
+}
+function _pointer(info:(dct),index:(int);return:(tuple)):{
+    if(index<0 OR index>=info["length"]):{raise("numarray: index out of bounds")}
+    return systcm.ptrAdd(info["buffer"],index*info["width"])
+}
+function _read(kind:(string),pointer:(tuple);return:(any)):{
+    if(kind=="i8"):{return systcm.loadI8(pointer)}
+    if(kind=="u8"):{return systcm.loadU8(pointer)}
+    if(kind=="i16"):{return systcm.loadI16(pointer)}
+    if(kind=="u16"):{return systcm.loadU16(pointer)}
+    if(kind=="i32"):{return systcm.loadI32(pointer)}
+    if(kind=="u32"):{return systcm.loadU32(pointer)}
+    if(kind=="i64"):{return systcm.loadI64(pointer)}
+    if(kind=="u64"):{return systcm.loadU64(pointer)}
+    if(kind=="f32"):{return systcm.loadF32(pointer)}
+    if(kind=="f64"):{return systcm.loadF64(pointer)}
+    raise("numarray: unknown dtype")
+    return VOID
+}
+function _write(kind:(string),pointer:(tuple),value:(any);return:(VOID)):{
+    if(kind=="i8"):{systcm.store8(pointer,value) return VOID}
+    if(kind=="u8"):{systcm.store8(pointer,value) return VOID}
+    if(kind=="i16"):{systcm.store16(pointer,value) return VOID}
+    if(kind=="u16"):{systcm.store16(pointer,value) return VOID}
+    if(kind=="i32"):{systcm.store32(pointer,value) return VOID}
+    if(kind=="u32"):{systcm.store32(pointer,value) return VOID}
+    if(kind=="i64"):{systcm.store64(pointer,value) return VOID}
+    if(kind=="u64"):{systcm.store64(pointer,value) return VOID}
+    if(kind=="f32"):{systcm.storeF32(pointer,value) return VOID}
+    if(kind=="f64"):{systcm.storeF64(pointer,value) return VOID}
+    raise("numarray: unknown dtype")
+}
+function zeros(kind:(string),count:(int);return:(int)):{
+    var width:(int)=_width(kind)
+    if(count<0 OR count>16777216/%width):{raise("numarray: array exceeds 16 MiB buffer limit")}
+    var buffer:(int)=systcm.malloc(count*width)
+    var id:(int)=_next
+    _next++
+    var done:(bool)=FALSE
+    try:{
+        _arrays[id]={"buffer":buffer,"dtype":kind,"length":count,"width":width}
+        done=TRUE
+    }finally:{
+        if(NOT done):{systcm.free(buffer)}
+    }
+    return id
+}
+function fromList(kind:(string),values:(lst);return:(int)):{
+    var id:(int)=zeros(kind,values.len())
+    var done:(bool)=FALSE
+    try:{
+        for(var i:(int)=0,i<values.len(),i++):{put(id,i,values[i])}
+        done=TRUE
+    }finally:{
+        if(NOT done):{close(id)}
+    }
+    return id
+}
+function size(id:(int);return:(int)):{return _record(id)["length"]}
+function dtype(id:(int);return:(string)):{return _record(id)["dtype"]}
+function nbytes(id:(int);return:(int)):{
+    var info:(dct)=_record(id)
+    return info["length"]*info["width"]
+}
+function get(id:(int),index:(int);return:(any)):{
+    var info:(dct)=_record(id)
+    return _read(info["dtype"],_pointer(info,index))
+}
+function put(id:(int),index:(int),value:(any);return:(VOID)):{
+    var info:(dct)=_record(id)
+    var pointer:(tuple)=_pointer(info,index)
+    var checked:(any)=_checked(info["dtype"],value)
+    _write(info["dtype"],pointer,checked)
+}
+function fill(id:(int),value:(any);return:(VOID)):{
+    var info:(dct)=_record(id)
+    var checked:(any)=_checked(info["dtype"],value)
+    for(var i:(int)=0,i<info["length"],i++):{_write(info["dtype"],_pointer(info,i),checked)}
+}
+function sum(id:(int);return:(any)):{
+    var info:(dct)=_record(id)
+    var result:(any)=0
+    if(info["dtype"][0]=="f"):{result=0.0}
+    for(var i:(int)=0,i<info["length"],i++):{result+=_read(info["dtype"],_pointer(info,i))}
+    return result
+}
+function toList(id:(int);return:(lst)):{
+    var info:(dct)=_record(id)
+    list result:(any)=[]
+    for(var i:(int)=0,i<info["length"],i++):{result.append(_read(info["dtype"],_pointer(info,i)))}
+    return result
+}
+function openCount(;return:(int)):{return _arrays.len()}
+function close(id:(int);return:(VOID)):{
+    var info:(dct)=_record(id)
+    systcm.free(info["buffer"])
+    _arrays.del(id)
+}
+function toBytes(id:(int);return:(bytes)):{
+    var info:(dct)=_record(id)
+    var length:(int)=info["length"]*info["width"]
+    if(length>1048576):{raise("numarray: byte transfer exceeds 1 MiB")}
+    if(length==0):{return bytes([])}
+    return systcm.readBytes(info["buffer"],length)
+}
+function fromBytes(kind:(string),data:(bytes);return:(int)):{
+    var width:(int)=_width(kind)
+    if(data.len()>1048576 OR data.len()%width!=0):{raise("numarray: invalid byte transfer size")}
+    var id:(int)=zeros(kind,data.len()/%width)
+    var done:(bool)=FALSE
+    try:{
+        var info:(dct)=_record(id)
+        if(data.len()>0):{systcm.writeBytes(info["buffer"],data)}
+        if(kind=="f32" OR kind=="f64"):{
+            for(var i:(int)=0,i<info["length"],i++):{
+                _checked(kind,_read(kind,_pointer(info,i)))
+            }
+        }
+        done=TRUE
+    }finally:{
+        if(NOT done):{close(id)}
+    }
+    return id
+}
+function copy(id:(int);return:(int)):{
+    var original:(dct)=_record(id)
+    var other:(int)=zeros(original["dtype"],original["length"])
+    var done:(bool)=FALSE
+    try:{
+        var target:(dct)=_record(other)
+        if(original["length"]>0):{systcm.memcpy(target["buffer"],original["buffer"],original["length"]*original["width"])}
+        done=TRUE
+    }finally:{
+        if(NOT done):{close(other)}
+    }
+    return other
+}
