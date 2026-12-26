@@ -3,6 +3,10 @@ import base64, hashlib, json, os, struct, subprocess, sys, tempfile
 from pathlib import Path
 from register import register
 
+# GitHub Windows runner Python may default to CP1252 even though paths and output are UTF-8.
+sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
+sys.stderr.reconfigure(encoding="utf-8", errors="backslashreplace")
+
 root=Path(__file__).resolve().parent
 engine,lpm,stage=(Path(x).resolve() for x in sys.argv[1:4])
 windows=sys.platform=="win32"
