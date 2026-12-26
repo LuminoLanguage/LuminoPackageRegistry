@@ -1,56 +1,61 @@
 # Lumino Package Registry
 
-Public registry for Lumino Package Manager (LPM). Source packages use `lmpkg-1`; native packages use platform-specific `lmpkg-2` and require an exact native ABI match.
+> Discover, install and share packages for the Lumino programming language.
 
-## Lumino 2.5.0 stable (Windows x64)
+`Lumino` · `LPM` · `Package registry` · `Native modules` · `Source packages`
 
-The six current external packages have been validated by installing them with the real LPM and executing compatibility/integration tests on Windows. See the [verification report](compat-250/report.json) and [successful workflow](https://github.com/LuminoLanguage/LuminoPackageRegistry/actions/runs/50170194265).
+[**Lumino website**](https://luminolanguage.github.io/) · [**Package index**](registry.json) · [**Package documentation**](docs/packages/) · [**Registry compatibility & publishing**](docs/registry.md)
 
-| Package | Current version | Result |
-| --- | --- | --- |
-| LGUI | 1.3.0 | Rebuilt with 2.5.0 SDK; native controls, callbacks, timers and window lifecycle verified |
-| lumWebsite | 1.2.0 | Rebuilt with 2.5.0 SDK; rendering, export, HTTP/API and integrity tests verified |
-| LPMtest | 1.0.1 | Existing source package verified, unchanged |
-| json | 1.0.0 | Existing JSON round-trip and file tests passed, unchanged |
-| LuminoDataBase | 1.0.0 | Existing CRUD, Unicode and big-integer tests passed, unchanged |
-| olcompile | 0.5.0 | Existing export and standalone EXE tests passed, unchanged |
+## Getting started
 
-Install into a fresh matching Lumino 2.5.0 distribution:
+Install Lumino and its package manager LPM from the [official website](https://luminolanguage.github.io/), then run:
 
 ```powershell
-lpm install LGUI
-lpm install lumWebsite
-lpm install json
-lpm install LuminoDataBase
-lpm install olcompile
-lpm install LPMtest
-lpm verify
+lpm install csv
+lpm verify csv
 ```
 
-The native DLLs match stable build `880e42a433f69b92684608250d1cbb148c1b4d8a`:
+Choose a specific version with `lpm install csv@1.0.0`. Version-aware LPM selects packages compatible with your installed Lumino runtime. Native packages additionally require the exact matching platform and ABI.
 
-```text
-lumino-private-6-adt-qma-cxx23-rc5-hpe/windows/x64/gcc-16.2.0/boost-109300/stdcpp-20260807/cxx11-1
-```
+## Package catalog & downloads
 
-Keep the matching runtime DLLs next to lumino.exe. Other compiler/Boost builds and older Lumino versions may require a separate native rebuild. Old package versions remain available and their bytes/checksums are unchanged. For example, Lumino 2.4.51 users with matching ABI can explicitly select `LGUI@1.2.0` or `lumWebsite@1.1.0`. Do not reuse the older DLLs in 2.5.0. If migrating an existing installation, use a fresh packages directory or back up incompatible installed DLL packages outside packages/ext before reinstalling their 2.5.0 versions; LPM may reject operations while incompatible installed packages remain.
+These are published registry archives (`.lmpkg`), not standalone executables. LPM is the recommended installation method. Use the direct download links only after checking the matching version, platform and ABI in each manifest.
 
-## Publication
+| Package | What it provides | Target / download |
+| :--- | :--- | :--- |
+| [csv](packages/csv/version.json) | CSV reader and writer | [1.0.0 · 2.5](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/csv/1.0.0.lmpkg) · [1.0.0 · 2.6](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/csv/1.0.0-lm26.lmpkg) |
+| [json](packages/json/version.json) | JSON parsing and serialization | [1.0.0 · 2.3–2.5](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/json/1.0.0.lmpkg) |
+| [LuminoDataBase](packages/LuminoDataBase/version.json) | Experimental binary database | [1.0.0 · 2.4.56–2.5](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/LuminoDataBase/1.0.0.lmpkg) |
+| [LGUI](packages/LGUI/version.json) | Native Windows graphical interfaces | [1.3.0 · Win x64 / 2.5](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/LGUI/1.3.0-windows-x64.lmpkg) · [1.4.0 · Win x64 / 2.6](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/LGUI/1.4.0-windows-x64.lmpkg) |
+| [lumWebsite](packages/lumWebsite/version.json) | Web components and local HTTP/API tools | [1.2.0 · Win x64 / 2.5](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/lumWebsite/1.2.0-windows-x64.lmpkg) |
+| [jjc1](packages/jjc1/version.json) | Command-line archive manager | [1.0.0 · 2.6](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/jjc1/1.0.0.lmpkg) |
+| [jjc1gui](packages/jjc1gui/version.json) | Graphical archive manager | [1.0.0 · Win x64 / 2.6](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/jjc1gui/1.0.0.lmpkg) |
+| [JJC1Core](packages/JJC1Core/version.json) | Native archive codec used by JJC1 | [1.0.0 · Linux x64 / 2.6](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/JJC1Core/1.0.0-linux-x64.lmpkg) · [1.0.0 · Win x64 / 2.6](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/JJC1Core/1.0.0-windows-x64.lmpkg) |
+| [ResSys](packages/ResSys/version.json) | Experimental cooperative resource control | [1.0.1 · 2.5](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/ResSys/1.0.1.lmpkg) |
+| [olcompile](packages/olcompile/version.json) | Standalone Windows EXE packager (registry version 0.5.0) | [0.5.0 · Win x64 / 2.4.56–2.5](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/olcompile/0.5.0.lmpkg) |
+| [LPMtest](packages/LPMtest/version.json) | Package manager smoke-test module | [1.0.1 · 2.4.51–2.5](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/LPMtest/1.0.1.lmpkg) · [1.0.1 · 2.6](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/LPMtest/1.0.1-lm26.lmpkg) |
 
-The [2.5.0 compatibility workflow](.github/workflows/compat-250.yml) builds pinned engine sources, checks the exact released ABI, verifies packages with LPM, and publishes new immutable versions only after tests pass. It never replaces existing version files.
+Earlier archives remain in [packages/](packages/). Version targets describe intended compatibility; they do not guarantee that all runtime/platform combinations have been tested. Native packages must match their exact ABI.
 
-For manual source-package publication: add `packages/NAME/VERSION.lmpkg`, update `registry.json` with the SHA-256 of the exact file, and test installation. For native packages use the platform-specific filename and platforms index. Checksums check integrity against the trusted index, not independent signatures. Native modules run with the user's permissions; only install code you trust.
+## Package documentation
 
-## OLCompile standalone packager
+- [LGUI 1.4.0](docs/packages/LGUI/1.4.0.md) — Win32 controls and callbacks
+- [JJC1 GUI 1.0.0](docs/packages/jjc1gui/1.0.0.md) — archive manager and GUI smoke tests
+- [ResSys 1.0.1](docs/packages/ResSys/README.md) — cooperative resource monitoring and scheduling
+- [OLCompile 0.5.0](docs/packages/olcompile/0.5.0/README.md) — standalone EXE packaging
+- [OLCompile 0.4.1 Beta](docs/packages/olcompile/0.4.1/README.md) — historical experimental AOT frontend, [compatibility](docs/packages/olcompile/0.4.1/COMPATIBILITY.md), [diagnostics](docs/packages/olcompile/0.4.1/DIAGNOSTICS.md), [registry notes](docs/packages/olcompile/0.4.1/REGISTRY.md)
 
-The [OLCompile 0.5.0 preview](preview/olcompile/0.5.0/README.md) replaces the experimental AOT approach with standalone EXE packaging. Verified with Lumino 2.4.56 and 2.5.0 (Windows x64). Historical versions remain unchanged.
+Some documents describe historical preview builds. Check the registry manifest and current runtime before installing.
 
-## ResSys (experimental source package)
+## Compatibility and integrity
 
-[ResSys 1.0.1](packages/ResSys/README.md) is a pure Lumino cooperative resource controller and scheduler targeting 2.5.0. Install with `lpm install ResSys`. This package is not part of the six verified packages above; runtime testing is pending.
+- Source packages use `lmpkg-1`; native packages use platform-specific `lmpkg-2`.
+- Version-aware manifests use `lpr-versions-1` and specify runtime ranges, filenames, SHA-256 digests and native ABI where required.
+- The [2.5.0 Windows compatibility report](compat-250/report.json) records validation of six packages; the [registry workflows](.github/workflows/) contain other validation jobs.
+- Published archive bytes and checksums remain immutable. Checksums protect integrity against the trusted index, not independent signatures. Native packages run with your permissions, so install only trusted code.
 
-## Version-aware packages (LPR 2)
+## Publishing
 
-The legacy `registry.json` format and all published archives remain intact. Each package may add `version_manifest_sha256` to its index entry, pointing to the digest of `packages/NAME/version.json` (format `lpr-versions-1`). The manifest lists package versions, explicit half-open Lumino compatibility ranges (`>=2.5.0 <2.6.0`), filenames and SHA-256 digests. Native variants also require exact platform and ABI. Multiple files can share a package version when their compatibility ranges do not overlap. The new LPM selects the highest compatible numeric package version; an explicit version still has to be compatible. Missing compatible entries are errors rather than silent fallbacks. Old LPM binaries ignore the new metadata and retain their prior behavior.
+See the [registry guide](docs/registry.md) for source and native package publication, compatibility checks, and historical details. Do not replace an already published package version.
 
-Compatibility ranges describe intended targets; only versions listed in the existing verification reports have been verified there. The 2.6 variants of LPMtest and csv are migrated source variants; other packages need independent migration or native rebuilds before they can be advertised for 2.6. Historical OLCompile archives remain available in the legacy index; the version-aware index only advertises 0.5.0 until older versions are independently qualified.
+[Browse all package versions](packages/) · [Read registry metadata](registry.json) · [Report an issue](https://github.com/LuminoLanguage/LuminoPackageRegistry/issues)

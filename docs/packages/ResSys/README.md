@@ -35,7 +35,7 @@ Limits: `memory` (maximum process resident bytes), `memory_added` (maximum incre
 
 PIDs are virtual controller identifiers, not OS process IDs. Checks are cooperative: no automatic interruption inside a callback without check calls, and no sandbox or per-function memory isolation. Unknown metadata keys are ignored. Current source exposes mutable pid and activated fields; do not modify them externally. No execution test has yet been confirmed for this version.
 
-A manual smoke test for 1.0.0 remains in [test.lmno](test.lmno).
+A manual smoke test for 1.0.0 remains in [test.lmno](../../../packages/ResSys/test.lmno).
 
 ## New in 1.0.1
 
@@ -63,4 +63,4 @@ This is a cooperative scheduler, not multiprocessing or background monitoring. A
 
 Install or update with `lpm install ResSys@1.0.1` or `lpm update ResSys`. The previous 1.0.0 remains available.
 
-Manual test: [test-1.0.1.lmno](test-1.0.1.lmno) (`lumino test-1.0.1.lmno`). Runtime verification is pending.
+Manual test: [test-1.0.1.lmno](../../../packages/ResSys/test-1.0.1.lmno) (`lumino test-1.0.1.lmno`). Runtime verification is pending.

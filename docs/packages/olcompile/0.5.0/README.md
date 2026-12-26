@@ -29,3 +29,5 @@ The exported packager requires the explicit path to an already installed native 
 Options: --onefile, --name, --output, --runtime, --add-module, --add-data SOURCE=DEST, --add-package, --no-check, --help, --version. Export and output refuse existing destinations. NTFS hard-link support is required for generating the executable. Extracted program resources are temporary. Native modules execute with the user's permissions; this is not a sandbox or source protection. Executables are unsigned; verify provenance and applicable redistribution licenses.
 
 The registry uses lmpkg-1 and its historical compatibility field "2.3-dev1", but only native 2.4.56 is targeted by this preview. The frontend is embedded as decimal octet strings and reconstructed with the existing smanip and filemgr native functions, without running code during LPM installation. The workflow tests the real package, byte equality of the exported executable and execution of a generated standalone EXE on Windows. The registry changes its default only after those checks pass.
+
+[Original preview sources](../../../../preview/olcompile/0.5.0).
