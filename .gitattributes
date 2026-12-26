@@ -1,2 +1,3 @@
 *.lmpkg -text
 registry.json text eol=lf
+packages/**/version.json -text

@@ -8,7 +8,9 @@
 
 ## Getting started
 
-Install Lumino and its package manager LPM from the [official website](https://luminolanguage.github.io/), then run:
+Install Lumino and its package manager LPM from the [official website](https://luminolanguage.github.io/). Already installed? [**Update LPM independently of Lumino**](https://github.com/JJCookieLabs-Group/LuminoLanguage/blob/lpm-independent-0.3.1/docs/LPM-STANDALONE.md) (LPM 0.3.1).
+
+Then run:
 
 ```powershell
 lpm install csv

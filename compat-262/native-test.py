@@ -15,8 +15,22 @@ with tempfile.TemporaryDirectory(prefix="lpr262-web-") as tmp:
     (build/"package.json").write_bytes(dump(dict(format="lmpkg-2",name="lumWebsite",version=NATIVE_VERSION,runtime_range=RANGE,description="Native web components and local HTTP/API tools for Lumino 2.6.2",dependencies={})))
     reg=d/"registry";target=reg/"packages"/"lumWebsite";target.mkdir(parents=True)
     env={**os.environ,"LUMINO_HOME":str(d/"home"),"LPM_REGISTRY":str(reg),"LUMINO_LEGACY":"0","LUMINO_NO_BROWSER":"1","NO_PROXY":"localhost,127.0.0.1","no_proxy":"localhost,127.0.0.1"}
-    run([lpm,"build"],build,env)
-    pkg=next(build.glob("*.lmpkg"));raw=pkg.read_bytes();obj=json.loads(raw);filename=pkg.name[len("lumWebsite-"):]
+    # For reruns, reuse the exact already-published artifact instead of rebuilding
+    # a different binary under the same package version and ABI.
+    published=Path(__file__).resolve().parents[1]/"packages"/"lumWebsite"
+    manifest=json.loads((published/"version.json").read_bytes())
+    platform="windows-x64" if os.name=="nt" else "linux-x64"
+    rows=[r for r in manifest["versions"] if r["version"]==NATIVE_VERSION and r["lumino"]==RANGE and r["platform"]==platform]
+    assert len(rows)<=1
+    if rows:
+        row=rows[0];raw=(published/row["file"]).read_bytes()
+        assert sha(raw)==row["sha256"]
+        pkg=build/("lumWebsite-"+row["file"]);pkg.write_bytes(raw)
+        print("Revalidating immutable published archive",pkg.name,flush=True)
+    else:
+        run([lpm,"build"],build,env)
+        pkg=next(build.glob("*.lmpkg"));raw=pkg.read_bytes()
+    obj=json.loads(raw);filename=pkg.name[len("lumWebsite-"):]
     abi=obj["abi"];assert abi.encode()+b"\0" in lumino.read_bytes() and abi.encode()+b"\0" in lpm.read_bytes()
     (target/filename).write_bytes(raw)
     row={"version":NATIVE_VERSION,"lumino":RANGE,"file":filename,"sha256":sha(raw),"platform":obj["platform"],"abi":abi}
@@ -67,6 +81,6 @@ web.httpserver("localhost","PORT")
     finally:
         proc.terminate();proc.communicate(timeout=10)
     # Original upstream native suite tests render, HTTP, API, integrity, callbacks.
-    run([sys.executable,engine/"tests/test_website_native.py",lumino,lpm,plugin],d,{**env,"LUMINO_LEGACY":"1"})
+    run([sys.executable,engine/"tests/test_website_native.py",lumino,lpm,d/"home"/"packages"/"ext"/"lumWebsite"/plugin.name],d,{**env,"LUMINO_LEGACY":"1"})
     stage.mkdir(exist_ok=True,parents=True);(stage/pkg.name).write_bytes(raw)
     print("PASS lumWebsite 1.3.0",obj["platform"],abi,flush=True)

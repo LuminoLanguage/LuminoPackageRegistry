@@ -1,12 +1,16 @@
-import os,pathlib,subprocess,sys,tempfile
+import hashlib,json,os,pathlib,subprocess,sys,tempfile
 lpm,lumino=(pathlib.Path(p).resolve() for p in sys.argv[1:3])
 registry=pathlib.Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as tmp:
     root=pathlib.Path(tmp)
     env=dict(os.environ,LUMINO_HOME=str(root),LPM_REGISTRY=str(registry),LUMINO_LEGACY="0")
+    index=json.loads((registry/"registry.json").read_bytes())
     for package in ("csv","LPMtest"):
-        p=subprocess.run([lpm,"install",package],env=env,capture_output=True,text=True,check=True)
-        print(p.stdout)
+        manifest=(registry/"packages"/package/"version.json").read_bytes()
+        assert hashlib.sha256(manifest).hexdigest()==index["packages"][package]["version_manifest_sha256"], f"Manifest checkout bytes changed: {package}"
+        p=subprocess.run([lpm,"install",package],env=env,capture_output=True,text=True)
+        print(p.stdout,p.stderr,flush=True)
+        p.check_returncode()
         assert "-lm26.lmpkg" in p.stdout
     subprocess.run([lpm,"verify"],env=env,check=True)
     source=root/"test.lmno"
