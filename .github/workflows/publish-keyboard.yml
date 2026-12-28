@@ -1,0 +1,115 @@
+name: Publish keyboard 1.0.0 native for Lumino 2.6.2
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-keyboard.yml'
+      - 'tools/register_keyboard.py'
+permissions:
+  contents: read
+concurrency:
+  group: publish-keyboard-1.0.0
+  cancel-in-progress: false
+env:
+  ENGINE: 3324d2d65de9b728bf2df828255465e17af3b426
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux-x64
+            exe: ''
+            dll: '.so'
+          - os: windows-latest
+            platform: windows-x64
+            exe: '.exe'
+            dll: '.dll'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: JJCookieLabs-Group/LuminoLanguage
+          ref: ${{ env.ENGINE }}
+          path: engine
+          persist-credentials: false
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y libboost-dev libcurl4-openssl-dev libssl-dev ninja-build
+          cmake -S engine -B engine/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build engine/build --parallel 1 --target lumino lpm keyboard
+      - if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-binutils
+            mingw-w64-ucrt-x86_64-boost
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+      - if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          cmake -S engine -B engine/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build engine/build --parallel 1 --target lumino lpm keyboard
+          cp /ucrt64/bin/libstdc++-6.dll /ucrt64/bin/libgcc_s_seh-1.dll /ucrt64/bin/libwinpthread-1.dll engine/build/
+      - name: Test native package and verify registry routing
+        shell: bash
+        run: |
+          set -euo pipefail
+          python engine/tests/test_keyboard_native.py engine/build/lumino${{ matrix.exe }} engine/build/lpm${{ matrix.exe }} engine/build/keyboard${{ matrix.dll }} stage
+          python tools/register_keyboard.py . stage
+          export LUMINO_HOME="$PWD/route-home"
+          export LPM_REGISTRY="$PWD"
+          export LUMINO_LEGACY=0
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            export LUMINO_HOME="$(cygpath -w "$LUMINO_HOME")"
+            export LPM_REGISTRY="$(cygpath -w "$LPM_REGISTRY")"
+          fi
+          engine/build/lpm${{ matrix.exe }} install keyboard
+          engine/build/lpm${{ matrix.exe }} verify keyboard
+          printf 'addm //keyboard//\nkeyboard.init()\nassert(NOT keyboard.available())\n' > route-test.lmno
+          engine/build/lumino${{ matrix.exe }} route-test.lmno </dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: keyboard-1.0.0-${{ matrix.platform }}
+          path: stage/*.lmpkg
+          if-no-files-found: error
+  publish:
+    needs: build
+    if: always() && !cancelled() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: keyboard-1.0.0-*
+          merge-multiple: true
+          path: stage
+      - name: Publish only successfully tested platforms
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          published=no
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python tools/register_keyboard.py . stage
+            git add -- registry.json README.md packages/keyboard
+            if git diff --cached --quiet; then published=yes; break; fi
+            git commit -m 'Publish tested keyboard 1.0.0 native variants'
+            if git push origin HEAD:main; then published=yes; break; fi
+          done
+          test "$published" = yes
