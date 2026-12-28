@@ -1,7 +1,7 @@
 {
   "format": "lpr-versions-1",
   "name": "keyboard",
-  "latest": "1.0.0",
+  "latest": "1.1.0",
   "versions": [
     {
       "version": "1.0.0",
@@ -16,6 +16,22 @@
       "lumino": ">=2.6.2 <2.6.3",
       "file": "1.0.0-windows-x64.lmpkg",
       "sha256": "181f7cac88f75df48ff1fe8e44410d9c7ac8c56aefd0f6b0901601ab1d1d0601",
+      "platform": "windows-x64",
+      "abi": "lumino-private-9-clvs-extended-cow-cxx23/windows/x64/gcc-16.2.0/boost-109300/stdcpp-20260807/cxx11-1"
+    },
+    {
+      "version": "1.1.0",
+      "lumino": ">=2.6.2 <2.6.3",
+      "file": "1.1.0-linux-x64.lmpkg",
+      "sha256": "e0767d72cdc191baee025730076a3faa5d9e5f53ca616b417d391405f8eb3c8c",
+      "platform": "linux-x64",
+      "abi": "lumino-private-9-clvs-extended-cow-cxx23/linux/x64/gcc-15.2.0/boost-109000/stdcpp-20260321/cxx11-1"
+    },
+    {
+      "version": "1.1.0",
+      "lumino": ">=2.6.2 <2.6.3",
+      "file": "1.1.0-windows-x64.lmpkg",
+      "sha256": "869123bd2e5b8e0deb111960cafd9f559b229fc8269251d2c8d31c74324824d0",
       "platform": "windows-x64",
       "abi": "lumino-private-9-clvs-extended-cow-cxx23/windows/x64/gcc-16.2.0/boost-109300/stdcpp-20260807/cxx11-1"
     }

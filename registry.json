@@ -264,7 +264,7 @@
     },
     "keyboard": {
       "description": "Native interactive terminal keyboard input for Lumino 2.6.2",
-      "latest": "1.0.0",
+      "latest": "1.1.0",
       "versions": {
         "1.0.0": {
           "platforms": {
@@ -275,9 +275,19 @@
               "sha256": "181f7cac88f75df48ff1fe8e44410d9c7ac8c56aefd0f6b0901601ab1d1d0601"
             }
           }
+        },
+        "1.1.0": {
+          "platforms": {
+            "linux-x64": {
+              "sha256": "e0767d72cdc191baee025730076a3faa5d9e5f53ca616b417d391405f8eb3c8c"
+            },
+            "windows-x64": {
+              "sha256": "869123bd2e5b8e0deb111960cafd9f559b229fc8269251d2c8d31c74324824d0"
+            }
+          }
         }
       },
-      "version_manifest_sha256": "9ab0606888a5808c32d02dcf80eae3631102e64468b6d310589936ce68f4ac30"
+      "version_manifest_sha256": "86f55da5614ceaa7981ac9d4bd481e2d8f74d3fca540e267a23fe97009120953"
     }
   }
 }

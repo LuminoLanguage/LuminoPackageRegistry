@@ -25,7 +25,7 @@ These are published registry archives (`.lmpkg`), not standalone executables. LP
 
 | Package | What it provides | Target / download |
 | :--- | :--- | :--- |
-| [keyboard](docs/packages/keyboard.md) | Native terminal keyboard input | [1.0.0 · 2.6.2 / linux-x64](packages/keyboard/1.0.0-linux-x64.lmpkg) · [1.0.0 · 2.6.2 / windows-x64](packages/keyboard/1.0.0-windows-x64.lmpkg) |
+| [keyboard](docs/packages/keyboard.md) | Native terminal keyboard input | [1.0.0 · 2.6.2 / linux-x64](packages/keyboard/1.0.0-linux-x64.lmpkg) · [1.0.0 · 2.6.2 / windows-x64](packages/keyboard/1.0.0-windows-x64.lmpkg) · [1.1.0 · 2.6.2 / linux-x64](packages/keyboard/1.1.0-linux-x64.lmpkg) · [1.1.0 · 2.6.2 / windows-x64](packages/keyboard/1.1.0-windows-x64.lmpkg) |
 | [csv](packages/csv/version.json) | CSV reader and writer | [1.0.0 · 2.5](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/csv/1.0.0.lmpkg) · [1.0.0 · 2.6](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/csv/1.0.0-lm26.lmpkg) |
 | [json](packages/json/version.json) | JSON parsing and serialization | [1.0.0 · 2.3–2.5](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/json/1.0.0.lmpkg) · [1.1.0 · 2.6.2](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/json/1.1.0-lm262.lmpkg) |
 | [LuminoDataBase](packages/LuminoDataBase/version.json) | Experimental binary database | [1.0.0 · 2.4.56–2.5](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/LuminoDataBase/1.0.0.lmpkg) · [1.0.0 · 2.6.2](https://raw.githubusercontent.com/LuminoLanguage/LuminoPackageRegistry/main/packages/LuminoDataBase/1.0.0-lm262.lmpkg) |
