@@ -1,4 +1,4 @@
-"""Register only validated, immutable keyboard 1.0.0 native package variants."""
+"""Register only validated, immutable keyboard 1.1.0 native package variants."""
 import base64
 import hashlib
 import json
@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 NAME = "keyboard"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 RANGE = ">=2.6.2 <2.6.3"
 PLATFORMS = {"linux-x64": (".so", b"\x7fELF"), "windows-x64": (".dll", b"MZ")}
 def sha(raw): return hashlib.sha256(raw).hexdigest()
@@ -25,7 +25,7 @@ def register(root, stage):
     if desc:
         assert mpath.is_file() and sha(mpath.read_bytes())==desc["version_manifest_sha256"]
         manifest = json.loads(mpath.read_bytes())
-        assert manifest["format"]=="lpr-versions-1" and manifest["name"]==NAME and manifest["latest"]==VERSION
+        assert manifest["format"]=="lpr-versions-1" and manifest["name"]==NAME and manifest["latest"] in ("1.0.0",VERSION)
     else:
         assert not mpath.exists()
         desc = {"description":description,"latest":VERSION,"versions":{VERSION:{"platforms":{}}}}
@@ -59,14 +59,16 @@ def register(root, stage):
         assert platform not in platforms or platforms[platform]=={"sha256":sha(raw)}
         platforms[platform]={"sha256":sha(raw)}
         writes[out]=raw
-    manifest["versions"].sort(key=lambda row:row["platform"])
+    manifest["versions"].sort(key=lambda row:(tuple(map(int,row["version"].split("."))),row["platform"]))
+    manifest["latest"]=max((row["version"] for row in manifest["versions"]),key=lambda s:tuple(map(int,s.split("."))))
+    desc["latest"]=manifest["latest"]
     mraw=dump(manifest)
     desc["version_manifest_sha256"]=sha(mraw)
     idx["packages"][NAME]=desc
     writes[mpath]=mraw;writes[idxpath]=dump(idx)
     readme=root/"README.md"
     lines=readme.read_text(encoding="utf-8").splitlines()
-    links=" · ".join(f"[{VERSION} · 2.6.2 / {r['platform']}](packages/{NAME}/{r['file']})" for r in manifest["versions"])
+    links=" · ".join(f"[{r['version']} · 2.6.2 / {r['platform']}](packages/{NAME}/{r['file']})" for r in manifest["versions"])
     row=f"| [keyboard](docs/packages/keyboard.md) | Native terminal keyboard input | {links} |"
     for i,line in enumerate(lines):
         if line.startswith("| [keyboard]("):

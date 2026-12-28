@@ -1,4 +1,4 @@
-name: Publish keyboard 1.0.0 native for Lumino 2.6.2
+name: Publish keyboard 1.1.0 native for Lumino 2.6.2
 on:
   workflow_dispatch:
   push:
@@ -9,10 +9,10 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: publish-keyboard-1.0.0
+  group: publish-keyboard-1.1.0
   cancel-in-progress: false
 env:
-  ENGINE: 3324d2d65de9b728bf2df828255465e17af3b426
+  ENGINE: 699c5ccccf94cd0ce78d6cb19f12c51e41fc4ae3
 jobs:
   build:
     strategy:
@@ -73,13 +73,13 @@ jobs:
             export LUMINO_HOME="$(cygpath -w "$LUMINO_HOME")"
             export LPM_REGISTRY="$(cygpath -w "$LPM_REGISTRY")"
           fi
-          engine/build/lpm${{ matrix.exe }} install keyboard
+          engine/build/lpm${{ matrix.exe }} install keyboard@1.1.0
           engine/build/lpm${{ matrix.exe }} verify keyboard
           printf 'addm //keyboard//\nkeyboard.init()\nassert(NOT keyboard.available())\n' > route-test.lmno
           engine/build/lumino${{ matrix.exe }} route-test.lmno </dev/null
       - uses: actions/upload-artifact@v4
         with:
-          name: keyboard-1.0.0-${{ matrix.platform }}
+          name: keyboard-1.1.0-${{ matrix.platform }}
           path: stage/*.lmpkg
           if-no-files-found: error
   publish:
@@ -94,7 +94,7 @@ jobs:
           ref: main
       - uses: actions/download-artifact@v4
         with:
-          pattern: keyboard-1.0.0-*
+          pattern: keyboard-1.1.0-*
           merge-multiple: true
           path: stage
       - name: Publish only successfully tested platforms
@@ -109,7 +109,7 @@ jobs:
             python tools/register_keyboard.py . stage
             git add -- registry.json README.md packages/keyboard
             if git diff --cached --quiet; then published=yes; break; fi
-            git commit -m 'Publish tested keyboard 1.0.0 native variants'
+            git commit -m 'Publish tested keyboard 1.1.0 native variants'
             if git push origin HEAD:main; then published=yes; break; fi
           done
           test "$published" = yes
