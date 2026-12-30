@@ -60,7 +60,7 @@
           "sha256": "1f10144c1027cea84ee27ecfe8f1f025b7d2c0f5de20648eec718ceafbe1dc86"
         }
       },
-      "version_manifest_sha256": "ca6ae6d1ef7f96b0f955dc731cb04e6ea7748430165d682f187dbe497d17a086"
+      "version_manifest_sha256": "111f5ee1a42035560ac8a8bc86a0dd76267823cba863deb78234f40d072fae40"
     },
     "LGUI": {
       "description": "Native Win32 graphical user interfaces for Lumino 2.5.0; older ABI versions remain available",
@@ -134,7 +134,7 @@
           "sha256": "d5481204af508dd8efd185600c68059cb1f678bae824f64d68180bc91ec297f1"
         }
       },
-      "version_manifest_sha256": "3963a94f034728648a2ae4c236f6dc53aedf15023bbb26ce85be069705987a3c"
+      "version_manifest_sha256": "0e34ee9aacfea996a635f6ae56d7d5ab2f785a79e07c790c2661ab1efe05513a"
     },
     "ResSys": {
       "description": "Experimental pure Lumino cooperative resource controller and scheduler using rescon; targets Lumino 2.5.0",
@@ -147,7 +147,7 @@
           "sha256": "b7fd9ca1b68ce122695e9a84094742da0f8d843f5b2eb47eef513586f3df9a4d"
         }
       },
-      "version_manifest_sha256": "5e361aa04569b12af7fb717a2a0b22060673941072b157dedc739ce16a4f35a0"
+      "version_manifest_sha256": "30dfd923375c08ad3c1664600673d0e64f668abeb0b8e1b489f04d7ce689b625"
     },
     "csv": {
       "description": "Pure Lumino CSV parser and writer for Lumino 2.5.0",
@@ -200,43 +200,43 @@
       "description": "HTTP requests through cURL with structured subprocess arguments",
       "latest": "1.0.0",
       "versions": {},
-      "version_manifest_sha256": "c882c8e9f59ccb15989b76eba147ba64d0ca231abf7d75106ec2d9a616f56287"
+      "version_manifest_sha256": "567e36fdfc2d5b83966f4c0a9b8f52a9819f4576f501b237c08f8700460f906b"
     },
     "subprocess": {
       "description": "Managed synchronous and asynchronous native subprocesses",
       "latest": "1.0.0",
       "versions": {},
-      "version_manifest_sha256": "ce4451909ee50ef230a1ac707dcba482c8320345c622f57d81dac13b9a59207f"
+      "version_manifest_sha256": "93d061db4c36de41f3c3e425462c6f0eca36b1bb0e7f61f3eb5e4557666b4a8b"
     },
     "secrets": {
       "description": "Cryptographically secure random bytes, integers and tokens",
       "latest": "1.0.0",
       "versions": {},
-      "version_manifest_sha256": "5c802217c5d8fb07090fdd39aa7de2c3f7e63554dc4679a3da58ecfae576c02f"
+      "version_manifest_sha256": "fe9adb8924fbd25ee929004253b1a153b328a0c2bc275f8bca91f2782d6b0858"
     },
     "uuid": {
       "description": "UUID generation and validation",
       "latest": "1.0.0",
       "versions": {},
-      "version_manifest_sha256": "912e276b0cbc9038c70788ac81cb740095c3b49452e122860bf964ee5f8be8d2"
+      "version_manifest_sha256": "fdf708b2810f01e31e985f48f49d258e44f3df1c74affd36b8fe2111232b123a"
     },
     "filelock": {
       "description": "Advisory interprocess file locks with bounded waits",
       "latest": "1.0.0",
       "versions": {},
-      "version_manifest_sha256": "75771bfaa3f0e49786c56b7d6862aa5ac813ed3605d7e0a275f2100e585e0373"
+      "version_manifest_sha256": "f570e0265d5c54b40f0e39ed4b4375a149ab29e6cfefa8ba7857ba865f758e9d"
     },
     "numarray": {
       "description": "Typed contiguous numeric arrays backed by bounded native memory",
       "latest": "1.0.0",
       "versions": {},
-      "version_manifest_sha256": "9f818164974021722863c362f51b55c4c9cd4987c19164b734d86fa963800afc"
+      "version_manifest_sha256": "caef9451ef229e7273592f4f41369456ca993c426311e5dcc41f76a3dc139bf2"
     },
     "struct": {
       "description": "Binary scalar packing and unpacking with explicit byte order",
       "latest": "1.0.0",
       "versions": {},
-      "version_manifest_sha256": "2f0699009e9c6be1de315e68d481b5e4fe1068025018e71c1ee948a42fdf5fc1"
+      "version_manifest_sha256": "c2304e4476ddc6625a0166ebf155c93eedb8ed0ba0a49a74b1418ba375b4e2a0"
     },
     "sqlite": {
       "description": "SQLite CLI-backed database queries and updates",
@@ -248,19 +248,19 @@
       "description": "Isolated Lumino worker tasks using multitasks",
       "latest": "1.0.0",
       "versions": {},
-      "version_manifest_sha256": "f67e294ae446ab770396fa263188b561c6947802b5a5139e0a0bf42d1b9f90b2"
+      "version_manifest_sha256": "f440f482d9fc6f0bd140675e12c1a5494fb66b58e911d076b6a2155a1771a341"
     },
     "concurrent": {
       "description": "Multitasks worker pools and channels",
       "latest": "1.0.0",
       "versions": {},
-      "version_manifest_sha256": "7de3ae86acb9df7f2e82e7d5273206be2896da8d7c86a84b48fc6536f28a5ccb"
+      "version_manifest_sha256": "111ad4265ee506768910d909d9fd5cad3478290f637c15aa8da4b16d3864936a"
     },
     "lumdb": {
       "description": "Durable local key-value storage with atomic writes and file locks",
       "latest": "1.0.0",
       "versions": {},
-      "version_manifest_sha256": "bcd952d4d7f4e6d35a9a9c86495c9b00627affb0c20947ae5bfef0880af77a15"
+      "version_manifest_sha256": "2e4ca995f05ed48beb12f9bccd271195568bcbb64592f6d5e6051b0f974f0234"
     },
     "keyboard": {
       "description": "Native interactive terminal keyboard input for Lumino 2.6.2",
@@ -287,7 +287,7 @@
           }
         }
       },
-      "version_manifest_sha256": "86f55da5614ceaa7981ac9d4bd481e2d8f74d3fca540e267a23fe97009120953"
+      "version_manifest_sha256": "72ce688cf0518deb0c632ff15a092e78dd22ed4767bf94a621baf302bb647614"
     }
   }
 }

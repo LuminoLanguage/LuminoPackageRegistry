@@ -14,6 +14,18 @@
       "lumino": ">=2.6.2 <2.6.3",
       "file": "1.1.0-lm262.lmpkg",
       "sha256": "e4e9b2709e3eb99e331584de0b6f5450d7471e443a3c30efa3dc86f89fb7d331"
+    },
+    {
+      "version": "1.1.0",
+      "lumino": ">=2.6.3 <2.6.4",
+      "file": "1.1.0-lm263.lmpkg",
+      "sha256": "b034f45e6e3cc6c9726afbf7514f963fbe956301c3abcca5c6fb0123cc167bb3"
+    },
+    {
+      "version": "1.1.0",
+      "lumino": ">=2.6.4 <2.6.5",
+      "file": "1.1.0-lm264.lmpkg",
+      "sha256": "8ef2fda7e83d75f491b5249e887f8792f78d69596af33b5898152921d04d59a6"
     }
   ]
 }

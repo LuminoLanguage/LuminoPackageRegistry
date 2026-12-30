@@ -144,7 +144,17 @@ def validate(v,engine,stage,keysrc):
         for name in NATIVE:
             if name=="LGUI" and os.name!="nt": continue
             try:
-                if name=="lumWebsite":binary=engine/"dist/native-build"/(name+dll)
+                # Honor already published immutable keyboard variants: test those exact
+                # bytes rather than attempting to overwrite them with a fresh build.
+                existing = ROOT/"packages"/name/f"{NATIVE[name]}-{suffix(v)}-{platform()}.lmpkg"
+                if name=="keyboard" and existing.exists():
+                    obj=read(existing)
+                    assert obj["runtime_range"]==rg(v) and obj["platform"]==platform()
+                    data=base64.b64decode(obj["binary"],validate=True)
+                    assert sha(data)==obj["binary_sha256"]
+                    binary=work/(name+dll);binary.write_bytes(data)
+                    assert obj["abi"].encode()+b"\x00" in lpm.read_bytes()
+                elif name=="lumWebsite":binary=engine/"dist/native-build"/(name+dll)
                 else:
                     binary=work/(name+dll)
                     src=ROOT/"preview/jjc1/1.0.0"
@@ -158,7 +168,9 @@ def validate(v,engine,stage,keysrc):
                         source=src/"lgui/LGUI.cpp"
                         libs=["-lcomctl32","-lcomdlg32","-lgdi32","-luser32","-lshell32","-lole32","-lws2_32","-lmswsock"]
                     run(["g++","-std=c++23","-O2","-shared",*([] if os.name=="nt" else ["-fPIC"]),"-I"+str(engine),source,"-o",binary,*libs],timeout=300)
-                obj=native_obj(name,v,lpm,binary,work);write_candidate(reg,obj,v);binaries[name]=(obj,binary)
+                if not (name=="keyboard" and existing.exists()):
+                    obj=native_obj(name,v,lpm,binary,work)
+                write_candidate(reg,obj,v);binaries[name]=(obj,binary)
                 # Route through real LPM and load the native module.
                 good={"keyboard":"assert(NOT keyboard.available())","lumWebsite":'lumWebsite.title("Compatibility")\nlumWebsite.text("hello")\nlumWebsite.export("index.html")',"JJC1Core":"","LGUI":""}[name]
                 smoke(lumino,lpm,reg,name,f"addm //{name}//\n{name}.init()\n"+good+"\n")
@@ -229,7 +241,7 @@ def publish(stages):
     out=ROOT/"compat-263-264";out.mkdir(exist_ok=True)
     (out/"report.json").write_bytes(dump({"published":published,"runs":[r for r,_ in reports.values()]}))
     readme=ROOT/"README.md"
-    note="\n## Lumino 2.6.3 and 2.6.4 compatibility\n\nThe [compatibility report](compat-263-264/report.json) records the exact runtime revisions, verified platforms and newly published variants. LPM selects the compatible file via each package's version manifest. Earlier archives remain immutable. Native variants are rebuilt against the matching SDK; a shared ABI label alone is not proof of compatibility.\n"
+    note="\n## Lumino 2.6.3 and 2.6.4 compatibility\n\nThe [compatibility report](compat-263-264/report.json) records the exact runtime revisions, verified platforms and newly published variants. LPM selects the compatible file via each package's version manifest. Earlier archives remain immutable. New native variants are rebuilt against the matching SDK unless they are previously published immutable variants, which are tested as-is. A shared ABI label alone is not proof of compatibility.\n"
     if "## Lumino 2.6.3 and 2.6.4 compatibility" not in readme.read_text(encoding="utf-8"):
         with readme.open("a",encoding="utf-8",newline="\n") as f:f.write(note)
     print("PUBLISHED",published,flush=True)
