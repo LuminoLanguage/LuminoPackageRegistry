@@ -1,0 +1,105 @@
+name: LPR compatibility for Lumino 2.6.3 and 2.6.4
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/compat-263-264.yml'
+      - 'tools/compat_263_264.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lpr-compat-263-264
+  cancel-in-progress: false
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['2.6.3','2.6.4']
+        os: [ubuntu-latest, windows-latest]
+        include:
+          - version: '2.6.3'
+            engine: 22d6a5132c2663b4809a392aed6ebb5e8d7a5c97
+          - version: '2.6.4'
+            engine: a2448219afca6e547667e74491f639065bd0f178
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: JJCookieLabs-Group/LuminoLanguage
+          ref: ${{ matrix.engine }}
+          path: engine
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: JJCookieLabs-Group/LuminoLanguage
+          ref: 699c5ccccf94cd0ce78d6cb19f12c51e41fc4ae3
+          path: keyboard-sdk
+          persist-credentials: false
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y libboost-dev libcurl4-openssl-dev libssl-dev ninja-build curl sqlite3
+          cmake -S engine -B engine/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+          cmake --build engine/build --parallel 1 --target lumino lpm lumWebsite
+          cmake --install engine/build --prefix engine/dist
+      - if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-binutils
+            mingw-w64-ucrt-x86_64-boost
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-sqlite3
+      - if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          cmake -S engine -B engine/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+          cmake --build engine/build --parallel 1 --target lumino lpm lumWebsite
+          cmake --install engine/build --prefix engine/dist
+          cygpath -w /ucrt64/bin >> "$(cygpath -u "$GITHUB_PATH")"
+      - name: Validate source and native modules against pinned release
+        shell: bash
+        run: python tools/compat_263_264.py validate ${{ matrix.version }} engine stage keyboard-sdk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lpr-${{ matrix.version }}-${{ matrix.os }}
+          path: stage/
+          if-no-files-found: error
+  publish:
+    needs: validate
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lpr-*
+          path: validated
+      - name: Publish only independently verified variants
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python tools/compat_263_264.py publish validated
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- registry.json README.md packages compat-263-264/report.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Publish tested LPR variants for Lumino 2.6.3 and 2.6.4'
+          git push origin HEAD:main
