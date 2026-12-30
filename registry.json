@@ -2,17 +2,20 @@
   "format": "lpr-1",
   "packages": {
     "LPMtest": {
-      "description": "LPM source package smoke test for CLumino 2.4.51",
-      "latest": "1.0.1",
+      "description": "LPM source package smoke test for CLumino 2.4.51 (direct function API)",
+      "latest": "2.0.0",
       "versions": {
         "1.0.0": {
           "sha256": "44559f741e5c89d642ff1915bad47e580cf6b7faf829a5b1f0a1b61f30d71ae1"
         },
         "1.0.1": {
           "sha256": "994b5095e011153b456e527460fa814148e3121f015b6967dc85262f02e5f8b0"
+        },
+        "2.0.0": {
+          "sha256": "1984554eaf20e64428b73e5f0f0095609805315140ebdce643ac85d284a7369b"
         }
       },
-      "version_manifest_sha256": "daa0f6811ffd0eadcc13804bcce629cb7d7e84c5239e5da2767d69baa005c71c"
+      "version_manifest_sha256": "0827369b8568f41049413a92b36df7ec80964047e116b5871edf16748b925341"
     },
     "lumWebsite": {
       "description": "Native web components, local HTTP server and API client for Lumino 2.5.0; older ABI versions remain available",
@@ -53,14 +56,17 @@
       "version_manifest_sha256": "287c12536cdf78fc82d5f032e4ce0669efaa299223d17c256c55de3cccf6b1b2"
     },
     "json": {
-      "description": "JSON module for Lumino 2.3-dev3 with string conversions",
-      "latest": "1.0.0",
+      "description": "JSON source module for CLumino 2.4.51, explicit smanip conversions and bounded serialization; strict Lumino 2.6.2 compatibility variant (direct function API)",
+      "latest": "2.0.0",
       "versions": {
         "1.0.0": {
           "sha256": "1f10144c1027cea84ee27ecfe8f1f025b7d2c0f5de20648eec718ceafbe1dc86"
+        },
+        "2.0.0": {
+          "sha256": "ba1eaef841d2763af80378f483f0f3fb09fdb82a5661ce67d1b63a4124ae9297"
         }
       },
-      "version_manifest_sha256": "111f5ee1a42035560ac8a8bc86a0dd76267823cba863deb78234f40d072fae40"
+      "version_manifest_sha256": "1c82e1c11491dc606beba8cb2a1aa7d0a2c9962b5ab28cdc8ce4ca9509a6511b"
     },
     "LGUI": {
       "description": "Native Win32 graphical user interfaces for Lumino 2.5.0; older ABI versions remain available",
@@ -127,57 +133,72 @@
       "version_manifest_sha256": "b2c3ded4b3ef9fd1019eaa1c5a5bceb95b43a2d7b6c4328ce213f9db2bc71c1b"
     },
     "LuminoDataBase": {
-      "description": "Experimental pure Lumino binary database (.lmdb); requires Lumino 2.4.56 or compatible runtime",
-      "latest": "1.0.0",
+      "description": "Experimental pure Lumino binary database (.lmdb); requires Lumino 2.4.56 or compatible runtime; strict Lumino 2.6.2 compatibility variant (direct function API)",
+      "latest": "2.0.0",
       "versions": {
         "1.0.0": {
           "sha256": "d5481204af508dd8efd185600c68059cb1f678bae824f64d68180bc91ec297f1"
+        },
+        "2.0.0": {
+          "sha256": "c74034abaea148ca88984b2abc5cf8b170e846d1d3d5487270562c40cec1f4f8"
         }
       },
-      "version_manifest_sha256": "0e34ee9aacfea996a635f6ae56d7d5ab2f785a79e07c790c2661ab1efe05513a"
+      "version_manifest_sha256": "52843b0034fc0094484ced14b03ef7c5c868b297b403eeabe3b26981e22bb76d"
     },
     "ResSys": {
-      "description": "Experimental pure Lumino cooperative resource controller and scheduler using rescon; targets Lumino 2.5.0",
-      "latest": "1.0.1",
+      "description": "Experimental pure Lumino cooperative resource controller and scheduler using rescon; targets Lumino 2.5.0; strict Lumino 2.6.2 compatibility variant (direct function API)",
+      "latest": "2.0.0",
       "versions": {
         "1.0.0": {
           "sha256": "fbe83e1fcce20d1b5ca6be04e9159ad0ecc403203fced1a58f82ae409b355ae2"
         },
         "1.0.1": {
           "sha256": "b7fd9ca1b68ce122695e9a84094742da0f8d843f5b2eb47eef513586f3df9a4d"
+        },
+        "2.0.0": {
+          "sha256": "afe2b1bf2209f5350a2ec99da3a3f83d65d37cda991142edb92665351ef3bb6f"
         }
       },
-      "version_manifest_sha256": "30dfd923375c08ad3c1664600673d0e64f668abeb0b8e1b489f04d7ce689b625"
+      "version_manifest_sha256": "bb941e93e9b074d2da77aaeca418a4e442782b33c346043687e902d30d9a0428"
     },
     "csv": {
-      "description": "Pure Lumino CSV parser and writer for Lumino 2.5.0",
-      "latest": "1.0.0",
+      "description": "CSV parser and writer in pure Lumino (direct function API)",
+      "latest": "2.0.0",
       "versions": {
         "1.0.0": {
           "sha256": "45cd01ba77b8587f866c2d387cfeec0df581ca048cb8ffbf80c00bdc521b6ede"
+        },
+        "2.0.0": {
+          "sha256": "f5554b6814f14a0182ae4039c345e108e9b411c64af8a73a7a0ec8582240badb"
         }
       },
-      "version_manifest_sha256": "2eaf6b32f142b645016bb6ff254dcecd0d016b20574d3e51c4c6a8c10f18de39"
+      "version_manifest_sha256": "11421d899090c22de18d01f96e03cb3fa740f6f2125a3bb6ede6e63ec1ef56aa"
     },
     "jjc1gui": {
-      "description": "JJC1 graphical archive manager, Windows x64 only",
-      "latest": "1.0.0",
+      "description": "JJC1 graphical archive manager, Windows x64 only (direct function API)",
+      "latest": "2.0.0",
       "versions": {
         "1.0.0": {
           "sha256": "8465bc6e132ba5bb77880f4c8844dfcc4696b9fe739b4f942a710c28e73d6975"
+        },
+        "2.0.0": {
+          "sha256": "518f1eaf52da6dda373080c02f805fd1a39fa766fa4492a727978cd8d70793c7"
         }
       },
-      "version_manifest_sha256": "aa60a18e4c819d22598d22216dd9ed39b5a64130350069fb20cac8df2058d4e3"
+      "version_manifest_sha256": "83b34aac079ae8c1f10489f457b72d63414103d19b0a91c9e079e9529bae657f"
     },
     "jjc1": {
-      "description": "Lumino command-line JJC1 archive manager; optional GUI via jjc1gui",
-      "latest": "1.0.0",
+      "description": "Lumino command-line JJC1 archive manager; optional GUI via jjc1gui (direct function API)",
+      "latest": "2.0.0",
       "versions": {
         "1.0.0": {
           "sha256": "cf84c823250a49f26c450be9a6f0ff2e66683f13e3b71e38fd358824ab96f643"
+        },
+        "2.0.0": {
+          "sha256": "1d7c11b5dcf529d86def455bfa02693ebe0c314163b62836b552768526904a6a"
         }
       },
-      "version_manifest_sha256": "a4f070c3b31c96effb1f535e969b99defaa3c847d604672c72d5ed1900e7077f"
+      "version_manifest_sha256": "84247606179d1a058e0af65d145de5aa1eb0d383e61bc090f0271f01a2334026"
     },
     "JJC1Core": {
       "description": "JJC1 archive v1 and legacy codec, streaming SHA-256 and safe extraction",

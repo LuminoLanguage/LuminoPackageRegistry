@@ -1,0 +1,104 @@
+addm //Console,filemgr,smanip,JJC1Core,pkgExtension//
+#[Console,filemgr,smanip,JJC1Core,pkgExtension]#.init()
+
+function usage(;return:(VOID)):{
+    Console.println("JJC1 2.0.0 — Archive Manager")
+    Console.println("lumino --mdl jjc1 create ARCHIVE SOURCE... [--level store|normal|max]")
+    Console.println("lumino --mdl jjc1 extract ARCHIVE [DEST] [--max-bytes N]")
+    Console.println("lumino --mdl jjc1 list ARCHIVE")
+    Console.println("lumino --mdl jjc1 test ARCHIVE")
+    Console.println("lumino --mdl jjc1 compress SOURCE [DEST] [--level store|normal|max]")
+    Console.println("lumino --mdl jjc1 --gui   (install jjc1gui separately)")
+}
+function present(r:(dct),showEntries:(bool);return:(VOID)):{
+    if(showEntries):{
+        var entries:(lst)=r["entries"]
+        for(e:(lst) in entries):{
+            if(e[0]==1):{Console.println("DIR  ",e[1])}
+            else():{Console.println("FILE ",e[2],"  ",e[1])}
+        }
+    }
+    Console.println("Entries: ",r["entries"].len())
+    Console.println("Original: ",r["total"]," bytes | JJC1: ",r["packed"]," bytes")
+}
+
+function compressBytes(data:(bytes),level:(string);return:(bytes)):{return JJC1Core.compress(data,level)}
+function decompressBytes(data:(bytes);return:(bytes)):{return JJC1Core.decompress(data)}
+function create(archive:(string),sources:(lst),level:(string);return:(dct)):{return JJC1Core.sync("create","",archive,sources,level)}
+function listArchive(archive:(string);return:(dct)):{return JJC1Core.sync("list",archive,"",[],"normal")}
+function test(archive:(string);return:(dct)):{return JJC1Core.sync("test",archive,"",[],"normal")}
+function extract(archive:(string),dest:(string);return:(dct)):{return JJC1Core.sync("extract",archive,dest,[],"normal")}
+function compress(source:(string),dest:(string),level:(string);return:(dct)):{return JJC1Core.sync("compress",source,dest,[],level)}
+
+function main(args:(lst);return:(int)):{
+    if(args.len()==0 OR args[0]=="--help" OR args[0]=="help"):{usage() return 0}
+    if(args[0]=="--gui" OR args[0]=="-gui"):{
+        if(args.len()!=1):{raise("ArgumentError: --gui takes no arguments")}
+        Console.println("Opening JJC1GUI (install it with lpm install jjc1gui if needed)")
+        addm //jjc1gui//
+        jjc1gui.init()
+        return jjc1gui.main([])
+    }
+    var op:(string)=args[0]
+    if(op=="c"):{op="create"}
+    else(if(op=="x")):{op="extract"}
+    else(if(op=="l")):{op="list"}
+    else(if(op=="t")):{op="test"}
+    if(NOT (op in ["create","extract","list","test","compress","decompress"])):{usage() return 2}
+    list positional:(string)
+    var level:(string)="normal"
+    var maxBytes:(int)=10737418240
+    var literal:(bool)=FALSE
+    var index:(int)=1
+    while(index<args.len()):{
+        var token:(string)=args[index]
+        if(NOT literal AND token=="--"):{literal=TRUE}
+        else(if(NOT literal AND token=="--level")):{
+            index++
+            if(index>=args.len()):{raise("ArgumentError: missing compression level")}
+            level=args[index]
+            if(NOT (level in ["store","normal","max"])):{raise("ArgumentError: invalid compression level")}
+        }
+        else(if(NOT literal AND token=="--max-bytes")):{
+            index++
+            if(index>=args.len()):{raise("ArgumentError: missing byte limit")}
+            maxBytes=args[index].smanip.int()
+            if(maxBytes<0 OR maxBytes>10737418240):{raise("ArgumentError: limit must be within 0..10 GiB")}
+        }
+        else(if(NOT literal AND token.smanip.startswith("--"))):{raise("ArgumentError: unknown option "+token)}
+        else():{positional.append(token)}
+        index++
+    }
+    if(positional.len()==0):{usage() return 2}
+    var source:(string)=positional[0]
+    var dest:(string)=""
+    list sources:(string)
+    if(op=="create"):{
+        if(positional.len()<2):{raise("ArgumentError: create requires an archive and sources")}
+        dest=source
+        source=""
+        for(var i:(int)=1,i<positional.len(),i++):{sources.append(positional[i])}
+    }
+    else(if(op=="compress")):{
+        if(positional.len()>2):{raise("ArgumentError: too many paths")}
+        dest=source+".jjc1"
+        if(positional.len()==2):{dest=positional[1]}
+    }
+    else(if(op=="extract" OR op=="decompress")):{
+        if(positional.len()>2):{raise("ArgumentError: too many paths")}
+        var stem:(string)=filemgr.stem(source)
+        if(stem=="" OR stem==filemgr.basename(source)):{stem=filemgr.basename(source)+"_extracted"}
+        if(op=="decompress" OR NOT JJC1Core.isArchive(source)):{stem+=".txt"}
+        dest=filemgr.join(filemgr.dirname(filemgr.absolute(source)),stem)
+        if(positional.len()==2):{dest=positional[1]}
+    }
+    else():{if(positional.len()!=1):{raise("ArgumentError: expected one archive")}}
+    var result:(dct)=JJC1Core.sync(op,source,dest,sources,level,maxBytes)
+    present(result,op=="list")
+    if(dest!=""):{Console.println("Output: ",dest)}
+    Console.println("JJC1 OK")
+    return 0
+}
+
+^ Compatibility entry point for the 2.6.4 --mdl dispatcher. ^
+pkgExtension.defin("main",(args:(lst)),return:(int)):{return main(args)}

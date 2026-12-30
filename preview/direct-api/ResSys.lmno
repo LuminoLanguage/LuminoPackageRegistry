@@ -1,0 +1,192 @@
+addm //rescon// as //rc//
+rc.init()
+dict _active={}
+list activated:(any)=[]
+var pid:(int)=0
+var autoCheck:(bool)=TRUE
+var checkInterval:(float)=0.01
+var lastCheck:(float)=0
+function run(callback:(any);return:(VOID)):{
+    callback()
+}
+function limit(meta:(dct),fname:(string),callback:(any);return:(VOID)):{
+    if (_active.keys().contains(fname)):{
+        raise("ResSysError: Controller already active")
+    }
+
+    pid++
+    var current_pid:(int)=pid
+
+    _active.add(fname,{
+        "pid": current_pid,
+        "meta": meta,
+        "start": rc.elapsed(),
+        "cpu_start": rc.cpu_time(),
+        "ram_start": rc.memory()
+    })
+
+    activated.append([current_pid,fname])
+
+    try:{
+        check(fname)
+        callback()
+        check(fname)
+    }
+    finally:{
+        _active.del(fname)
+        activated.discard([current_pid,fname])
+    }
+}
+function check(fname:(string);return:(VOID)):{
+    if (NOT _active.keys().contains(fname)):{
+        raise("ResSysError: No active controller")
+    }
+
+    var state:(dct)=_active[fname]
+    var meta:(dct)=state["meta"]
+    var keys:(lst)=meta.keys()
+
+    if (keys.contains("memory") OR keys.contains("memory_added")):{
+        var ram:(int)=rc.memory()
+        if (keys.contains("memory")):{
+            if (ram>meta["memory"]):{
+                raise("ResSysError: Memory limit exceeded")
+            }
+        }
+        if (keys.contains("memory_added")):{
+            if (ram-state["ram_start"]>meta["memory_added"]):{
+                raise("ResSysError: Additional memory limit exceeded")
+            }
+        }
+    }
+
+    if (keys.contains("memory_available")):{
+        if (rc.memory_available()<meta["memory_available"]):{
+            raise("ResSysError: Insufficient available memory")
+        }
+    }
+
+    var elapsed:(float)=0
+    if (keys.contains("time") OR keys.contains("cpu")):{
+        elapsed=rc.elapsed()-state["start"]
+        if (keys.contains("time")):{
+            if (elapsed>meta["time"]):{
+                raise("ResSysError: Time limit exceeded")
+            }
+        }
+    }
+
+    if (keys.contains("cpu_time") OR keys.contains("cpu")):{
+        var cpu:(float)=rc.cpu_time()-state["cpu_start"]
+        if (keys.contains("cpu_time")):{
+            if (cpu>meta["cpu_time"]):{
+                raise("ResSysError: CPU time limit exceeded")
+            }
+        }
+        if (keys.contains("cpu")):{
+            if (elapsed>0):{
+                if ((cpu/elapsed)*100>meta["cpu"]):{
+                    raise("ResSysError: CPU limit exceeded")
+                }
+            }
+        }
+    }
+}
+function convert(type:(string),value:(float);return:(float)):{
+    if (type=="B"):{
+        return value
+    }
+    else (if(type=="kB")):{
+        return value*1000
+    }
+    else (if(type=="MB")):{
+        return value*1000**2
+    }
+    else (if(type=="GB")):{
+        return value*1000**3
+    }
+    else (if(type=="TB")):{
+        return value*1000**4
+    }
+    else (if(type=="KiB")):{
+        return value*1024
+    }
+    else (if(type=="MiB")):{
+        return value*1024**2
+    }
+    else (if(type=="GiB")):{
+        return value*1024**3
+    }
+    else (if(type=="TiB")):{
+        return value*1024**4
+    }
+    else():{
+        raise("ResSysError: Unsupported unit")
+    }
+}
+function getActive(meta:(dct);return:(lst)):{
+    list result:(any)=[]
+
+    for (process:(any) in activated):{
+        var match:(bool)=TRUE
+
+        if (meta.keys().contains("pid")):{
+            if (process[0]!=meta["pid"]):{
+                match=FALSE
+            }
+        }
+
+        if (meta.keys().contains("fname")):{
+            if (process[1]!=meta["fname"]):{
+                match=FALSE
+            }
+        }
+
+        if (match):{
+            result.append([process[0],process[1]])
+        }
+    }
+
+    return result
+}
+
+function setAutoCheck(flag:(bool);return:(VOID)):{
+    autoCheck=flag
+}
+
+function setCheckInterval(interval:(float);return:(VOID)):{
+    if (interval<=0):{
+        raise("ResSysError: Invalid interval")
+    }
+    checkInterval=interval
+}
+
+function checkAll(;return:(VOID)):{
+    if (NOT autoCheck):{
+        return
+    }
+
+    if (activated.len()==0):{
+        return
+    }
+
+    var now:(float)=rc.elapsed()
+    if (now-lastCheck<checkInterval):{
+        return
+    }
+
+    lastCheck=now
+
+    for (process:(any) in activated):{
+        check(process[1])
+    }
+}
+
+function runLoop(callback:(any);return:(VOID)):{
+    var running:(bool)=TRUE
+
+    while (running):{
+        running=callback()
+        checkAll()
+    }
+}

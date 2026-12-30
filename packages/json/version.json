@@ -1,7 +1,7 @@
 {
   "format": "lpr-versions-1",
   "name": "json",
-  "latest": "1.1.0",
+  "latest": "2.0.0",
   "versions": [
     {
       "version": "1.0.0",
@@ -26,6 +26,12 @@
       "lumino": ">=2.6.4 <2.6.5",
       "file": "1.1.0-lm264.lmpkg",
       "sha256": "8ef2fda7e83d75f491b5249e887f8792f78d69596af33b5898152921d04d59a6"
+    },
+    {
+      "version": "2.0.0",
+      "lumino": ">=2.6.4 <2.6.5",
+      "file": "2.0.0.lmpkg",
+      "sha256": "ba1eaef841d2763af80378f483f0f3fb09fdb82a5661ce67d1b63a4124ae9297"
     }
   ]
 }

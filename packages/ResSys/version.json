@@ -1,7 +1,7 @@
 {
   "format": "lpr-versions-1",
   "name": "ResSys",
-  "latest": "1.0.1",
+  "latest": "2.0.0",
   "versions": [
     {
       "version": "1.0.0",
@@ -32,6 +32,12 @@
       "lumino": ">=2.6.4 <2.6.5",
       "file": "1.0.1-lm264.lmpkg",
       "sha256": "bbeff29f7089afeb91b36df16c08a07eee80993e5f21d7779a9f5582c7b69814"
+    },
+    {
+      "version": "2.0.0",
+      "lumino": ">=2.6.4 <2.6.5",
+      "file": "2.0.0.lmpkg",
+      "sha256": "afe2b1bf2209f5350a2ec99da3a3f83d65d37cda991142edb92665351ef3bb6f"
     }
   ]
 }

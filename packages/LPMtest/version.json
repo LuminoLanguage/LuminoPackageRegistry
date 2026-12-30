@@ -1,7 +1,7 @@
 {
   "format": "lpr-versions-1",
   "name": "LPMtest",
-  "latest": "1.0.1",
+  "latest": "2.0.0",
   "versions": [
     {
       "version": "1.0.0",
@@ -20,6 +20,12 @@
       "lumino": ">=2.6.0 <2.7.0",
       "file": "1.0.1-lm26.lmpkg",
       "sha256": "9cc74b09c9acaec1ff33bb8ce2b0513e3405e895f4edabb0fcac6e36f5e64508"
+    },
+    {
+      "version": "2.0.0",
+      "lumino": ">=2.6.4 <2.6.5",
+      "file": "2.0.0.lmpkg",
+      "sha256": "1984554eaf20e64428b73e5f0f0095609805315140ebdce643ac85d284a7369b"
     }
   ]
 }

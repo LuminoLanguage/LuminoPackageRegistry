@@ -1,0 +1,379 @@
+addm //filemgr//
+addm //smanip//
+
+filemgr.init()
+smanip.init()
+
+^
+LDB - Lumino Database, format LMDB v1
+Extension: .lmdb
+Header: LUMINO DB, version 01, table count U32
+Table: 00, name, attribute count U32, attributes, next ID U32, row count U32
+Attribute: 11, name
+Element: 10 10, ID U32, one typed value per attribute
+Text: U32 byte length, UTF-8 bytes
+All U32 integers are big-endian.
+^
+
+const MAGIC:(string)="LUMINO DB"
+const VERSION:(int)=1
+const MAX_U32:(int)=4294967295
+const MAX_TEXT:(int)=65535
+
+function _put32(out:(lst),n:(int);return:(VOID)):{
+    if (n<0 OR n>MAX_U32):{raise("LMDB: U32 overflow")}
+    out.append((n RSHIFT 24) BAND 255)
+    out.append((n RSHIFT 16) BAND 255)
+    out.append((n RSHIFT 8) BAND 255)
+    out.append(n BAND 255)
+}
+
+function _readByte(data:(bytes),cursor:(lst);return:(int)):{
+    if (cursor[0]>=data.len()):{raise("LMDB: unexpected end of file")}
+    var b:(int)=data[cursor[0]]
+    cursor[0]+=1
+    return b
+}
+
+function _read32(data:(bytes),cursor:(lst);return:(int)):{
+    var n:(int)=0
+    for (i:(int)=0,i<4,i++):{
+        n=n*256+_readByte(data,cursor)
+    }
+    return n
+}
+
+function _expect(data:(bytes),cursor:(lst),expected:(int);return:(VOID)):{
+    if (_readByte(data,cursor)!=expected):{
+        raise("LMDB: invalid marker or header")
+    }
+}
+
+function _putText(out:(lst),s:(string);return:(VOID)):{
+    var raw:(bytes)=s.smanip.encode("utf-8")
+    if (raw.len()>MAX_TEXT):{raise("LMDB: text too long")}
+    _put32(out,raw.len())
+    for (b:(byte) in raw):{out.append(b)}
+}
+
+^ No bytes.decode() in 2.4.56. Use the safe data-literal parser for Unicode. ^
+function _hex4(n:(int);return:(string)):{
+    var digits:(string)="0123456789abcdef"
+    return digits[(n RSHIFT 12) BAND 15]+digits[(n RSHIFT 8) BAND 15]+digits[(n RSHIFT 4) BAND 15]+digits[n BAND 15]
+}
+
+function _readText(data:(bytes),cursor:(lst);return:(string)):{
+    var length:(int)=_read32(data,cursor)
+    if (length>MAX_TEXT OR length>data.len()-cursor[0]):{raise("LMDB: invalid text length")}
+    var stop:(int)=cursor[0]+length
+    var literal:(string)="\""
+    while (cursor[0]<stop):{
+        var b:(int)=_readByte(data,cursor)
+        var cp:(int)=0
+        var more:(int)=0
+        var minimum:(int)=0
+        if (b<128):{cp=b}
+        else(if(b>=194 AND b<=223)):{cp=b BAND 31;more=1;minimum=128}
+        else(if(b>=224 AND b<=239)):{cp=b BAND 15;more=2;minimum=2048}
+        else(if(b>=240 AND b<=244)):{cp=b BAND 7;more=3;minimum=65536}
+        else():{raise("LMDB: invalid UTF-8")}
+        if (cursor[0]+more>stop):{raise("LMDB: truncated UTF-8")}
+        for (i:(int)=0,i<more,i++):{
+            var tail:(int)=_readByte(data,cursor)
+            if (tail<128 OR tail>191):{raise("LMDB: invalid UTF-8 continuation")}
+            cp=cp*64+(tail BAND 63)
+        }
+        if (cp<minimum OR cp>1114111 OR (cp>=55296 AND cp<=57343)):{raise("LMDB: invalid Unicode scalar")}
+        if (cp<=65535):{
+            literal+="\\u"+_hex4(cp)
+        }
+        else():{
+            var n:(int)=cp-65536
+            literal+="\\u"+_hex4(55296+(n RSHIFT 10))
+            literal+="\\u"+_hex4(56320+(n BAND 1023))
+        }
+    }
+    literal+="\""
+    return literal.smanip.value()
+}
+
+^ Value tags: 0 VOID, 1 string, 2 int, 3 FALSE, 4 TRUE, 5 float. ^
+function _putValue(out:(lst),value:(any);return:(VOID)):{
+    var kind:(string)=value.type()
+    if (kind=="void"):{out.append(0)}
+    else(if(kind=="string")):{
+        out.append(1)
+        _putText(out,value)
+    }
+    else(if(kind=="int")):{
+        out.append(2)
+        var n:(int)=value
+        if (n<0):{out.append(1);n=-n}else():{out.append(0)}
+        list magnitude:(byte)=[]
+        while (n>0):{
+            if (magnitude.len()>=MAX_TEXT):{raise("LMDB: integer too large")}
+            magnitude.append(n BAND 255)
+            n=n RSHIFT 8
+        }
+        _put32(out,magnitude.len())
+        for (i:(int)=magnitude.len()-1,i>=0,i--):{out.append(magnitude[i])}
+    }
+    else(if(kind=="bool")):{
+        if (value):{out.append(4)}else():{out.append(3)}
+    }
+    else(if(kind=="float")):{
+        var decimal:(string)=value.string
+        ^ Verify the decimal is a finite float before saving. ^
+        var verified:(float)=decimal.smanip.float()
+        out.append(5)
+        _putText(out,decimal)
+    }
+    else():{raise("LMDB: unsupported value type: \f{kind}")}
+}
+
+function _readValue(data:(bytes),cursor:(lst);return:(any)):{
+    var tag:(int)=_readByte(data,cursor)
+    if (tag==0):{return VOID}
+    if (tag==1):{return _readText(data,cursor)}
+    if (tag==2):{
+        var sign:(int)=_readByte(data,cursor)
+        var length:(int)=_read32(data,cursor)
+        if (sign>1 OR length>MAX_TEXT OR length>data.len()-cursor[0]):{raise("LMDB: invalid integer")}
+        if (length==0 AND sign==1):{raise("LMDB: invalid negative zero")}
+        if (length>0):{
+            if (data[cursor[0]]==0):{raise("LMDB: noncanonical integer")}
+        }
+        var n:(int)=0
+        for (i:(int)=0,i<length,i++):{n=n*256+_readByte(data,cursor)}
+        if (sign==1):{return -n}
+        return n
+    }
+    if (tag==3):{return FALSE}
+    if (tag==4):{return TRUE}
+    if (tag==5):{
+        var s:(string)=_readText(data,cursor)
+        return s.smanip.float()
+    }
+    raise("LMDB: unknown value tag")
+}
+
+function _checkColumns(args:(lst);return:(VOID)):{
+    if (args.len()==0):{raise("LMDB: at least one attribute required")}
+    list seen:(string)=[]
+    for (name:(string) in args):{
+        if (name=="" OR name in seen):{raise("LMDB: empty or duplicate attribute")}
+        seen.append(name)
+    }
+}
+
+function _load(path:(string);return:(dct)):{
+    var data:(bytes)=filemgr.readbytes(path)
+    list cursor:(int)=[0]
+    for (b:(byte) in MAGIC.smanip.encode("utf-8")):{_expect(data,cursor,b)}
+    _expect(data,cursor,VERSION)
+    var tableCount:(int)=_read32(data,cursor)
+    dict db={}
+    for (t:(int)=0,t<tableCount,t++):{
+        _expect(data,cursor,0)
+        var name:(string)=_readText(data,cursor)
+        if (name=="" OR name in db):{raise("LMDB: invalid table name")}
+        var count:(int)=_read32(data,cursor)
+        list columns:(string)=[]
+        for (c:(int)=0,c<count,c++):{
+            _expect(data,cursor,17)
+            columns.append(_readText(data,cursor))
+        }
+        _checkColumns(columns)
+        var nextId:(int)=_read32(data,cursor)
+        if (nextId<1):{raise("LMDB: invalid next ID")}
+        var rowCount:(int)=_read32(data,cursor)
+        list rows=[]
+        dict ids={}
+        for (r:(int)=0,r<rowCount,r++):{
+            _expect(data,cursor,16)
+            _expect(data,cursor,16)
+            var id:(int)=_read32(data,cursor)
+            if (id<1 OR id>=nextId OR id in ids):{raise("LMDB: invalid row ID")}
+            ids[id]=TRUE
+            list values=[]
+            for (c:(int)=0,c<columns.len(),c++):{values.append(_readValue(data,cursor))}
+            rows.append({"id":id,"values":values})
+        }
+        db[name]={"columns":columns,"nextId":nextId,"rows":rows}
+    }
+    if (cursor[0]!=data.len()):{raise("LMDB: unexpected trailing data")}
+    return db
+}
+
+function _save(path:(string),db:(dct);return:(VOID)):{
+    list out:(byte)=[]
+    for (b:(byte) in MAGIC.smanip.encode("utf-8")):{out.append(b)}
+    out.append(VERSION)
+    _put32(out,db.len())
+    for (name:(string) in db.keys()):{
+        var table:(dct)=db[name]
+        var columns:(lst)=table["columns"]
+        var rows:(lst)=table["rows"]
+        out.append(0)
+        _putText(out,name)
+        _put32(out,columns.len())
+        for (column:(string) in columns):{
+            out.append(17)
+            _putText(out,column)
+        }
+        _put32(out,table["nextId"])
+        _put32(out,rows.len())
+        for (row:(dct) in rows):{
+            out.append(16)
+            out.append(16)
+            _put32(out,row["id"])
+            for (value:(any) in row["values"]):{_putValue(out,value)}
+        }
+    }
+    ^ Serialize completely before touching the destination file. ^
+    filemgr.writebytes(path,out)
+}
+
+function _table(db:(dct),name:(string);return:(dct)):{
+    if (!(name in db)):{raise("LMDB: table not found: \f{name}")}
+    return db[name]
+}
+
+function _rowIndex(rows:(lst),id:(int);return:(int)):{
+    for (i:(int)=0,i<rows.len(),i++):{
+        if (rows[i]["id"]==id):{return i}
+    }
+    return -1
+}
+
+function initFile(path:(string);return:(VOID)):{
+    if (filemgr.exists(path)):{
+        _load(path)
+        return
+    }
+    _save(path,{})
+}
+
+function isLMDB(path:(string);return:(bool)):{
+    if (!filemgr.exists(path)):{return FALSE}
+    try:{_load(path);return TRUE}
+    except():{return FALSE}
+}
+
+function isLDB(path:(string);return:(bool)):{return isLMDB(path)}
+
+function createTable(path:(string),name:(string),args:(lst);return:(VOID)):{
+    if (name==""):{raise("LMDB: empty table name")}
+    _checkColumns(args)
+    dict db={}
+    if (filemgr.exists(path)):{db=_load(path)}
+    if (name in db):{raise("LMDB: table already exists: \f{name}")}
+    db[name]={"columns":args,"nextId":1,"rows":[]}
+    _save(path,db)
+}
+
+function getTables(path:(string);return:(lst)):{
+    var db:(dct)=_load(path)
+    return db.keys()
+}
+
+function tableExists(path:(string),name:(string);return:(bool)):{
+    if (!filemgr.exists(path)):{return FALSE}
+    var db:(dct)=_load(path)
+    return name in db
+}
+
+function getAttributes(path:(string),name:(string);return:(lst)):{
+    var db:(dct)=_load(path)
+    var table:(dct)=_table(db,name)
+    return table["columns"]
+}
+
+function addElement(path:(string),name:(string),values:(lst);return:(int)):{
+    var db:(dct)=_load(path)
+    var table:(dct)=_table(db,name)
+    if (values.len()!=table["columns"].len()):{raise("LMDB: wrong number of values")}
+    var id:(int)=table["nextId"]
+    if (id>=MAX_U32):{raise("LMDB: row ID limit reached")}
+    var rows:(lst)=table["rows"]
+    rows.append({"id":id,"values":values})
+    table["nextId"]=id+1
+    _save(path,db)
+    return id
+}
+
+function insert(path:(string),name:(string),values:(lst);return:(int)):{
+    return addElement(path,name,values)
+}
+
+function getElements(path:(string),name:(string);return:(lst)):{
+    var db:(dct)=_load(path)
+    var table:(dct)=_table(db,name)
+    return table["rows"]
+}
+
+function select(path:(string),name:(string);return:(lst)):{return getElements(path,name)}
+
+function getElement(path:(string),name:(string),id:(int);return:(any)):{
+    var rows:(lst)=getElements(path,name)
+    var i:(int)=_rowIndex(rows,id)
+    if (i<0):{return VOID}
+    return rows[i]
+}
+
+function selectWhere(path:(string),name:(string),column:(string),value:(any);return:(lst)):{
+    var db:(dct)=_load(path)
+    var table:(dct)=_table(db,name)
+    var columns:(lst)=table["columns"]
+    var index:(int)=columns.find(column)
+    if (index<0):{raise("LMDB: attribute not found")}
+    list result=[]
+    for (row:(dct) in table["rows"]):{
+        if (row["values"][index]==value):{result.append(row)}
+    }
+    return result
+}
+
+function update(path:(string),name:(string),id:(int),values:(lst);return:(bool)):{
+    var db:(dct)=_load(path)
+    var table:(dct)=_table(db,name)
+    if (values.len()!=table["columns"].len()):{raise("LMDB: wrong number of values")}
+    var rows:(lst)=table["rows"]
+    var i:(int)=_rowIndex(rows,id)
+    if (i<0):{return FALSE}
+    rows[i]={"id":id,"values":values}
+    _save(path,db)
+    return TRUE
+}
+
+function delete(path:(string),name:(string),id:(int);return:(bool)):{
+    var db:(dct)=_load(path)
+    var table:(dct)=_table(db,name)
+    var rows:(lst)=table["rows"]
+    var i:(int)=_rowIndex(rows,id)
+    if (i<0):{return FALSE}
+    rows.pop(i)
+    _save(path,db)
+    return TRUE
+}
+
+function dropTable(path:(string),name:(string);return:(bool)):{
+    var db:(dct)=_load(path)
+    if (!(name in db)):{return FALSE}
+    db.del(name)
+    _save(path,db)
+    return TRUE
+}
+
+function renameTable(path:(string),name:(string),newName:(string);return:(bool)):{
+    var db:(dct)=_load(path)
+    if (!(name in db)):{return FALSE}
+    if (newName==""):{raise("LMDB: empty table name")}
+    if (name==newName):{return TRUE}
+    if (newName in db):{raise("LMDB: table already exists")}
+    var table:(dct)=db[name]
+    db.del(name)
+    db[newName]=table
+    _save(path,db)
+    return TRUE
+}

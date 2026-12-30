@@ -1,0 +1,11 @@
+addm //json//
+json.init()
+var d:(dct)={"text":"hello \"world\"\\\n\t","nested":[1,TRUE,FALSE,VOID,{"v":123456789012345678901234567890}],"float":1.25}
+assert(json.loads(json.dumps(d))==d)
+assert(json.loads(json.dumps(d,0))==d)
+assert(json.dumps({"a":1},0)=='{"a":1}')
+assert(json.dump(d,"roundtrip.json"))
+assert(json.loadFile("roundtrip.json")==d)
+var caught:(bool)=FALSE
+try:{json.dumps(d,-1)}except():{caught=TRUE}
+assert(caught)

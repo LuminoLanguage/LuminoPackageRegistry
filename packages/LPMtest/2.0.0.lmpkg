@@ -1,0 +1,10 @@
+{
+  "format": "lmpkg-1",
+  "name": "LPMtest",
+  "version": "2.0.0",
+  "lumino": "2.3-dev1",
+  "description": "LPM source package smoke test for CLumino 2.4.51 (direct function API)",
+  "source": "addm //Console//\nConsole.init()\nfunction spaces(;return:(VOID)):{Console.println(\"Hello from LPM\")}\nfunction version(;return:(string)):{return \"2.0.0\"}\nfunction sum(x:(int),y:(int);return:(int)):{return x+y}\n",
+  "dependencies": {},
+  "runtime_range": ">=2.6.4 <2.6.5"
+}

@@ -1,0 +1,5 @@
+addm //LPMtest//
+LPMtest.init()
+assert(LPMtest.sum(5,7)==12)
+assert(LPMtest.version()=="2.0.0")
+LPMtest.spaces()

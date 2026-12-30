@@ -1,7 +1,7 @@
 {
   "format": "lpr-versions-1",
   "name": "csv",
-  "latest": "1.0.0",
+  "latest": "2.0.0",
   "versions": [
     {
       "version": "1.0.0",
@@ -14,6 +14,12 @@
       "lumino": ">=2.6.0 <2.7.0",
       "file": "1.0.0-lm26.lmpkg",
       "sha256": "9b5bf58aeb50087bb2b04bf306e5bd3f05aba36a441a0bb1282a4f1fdee5d647"
+    },
+    {
+      "version": "2.0.0",
+      "lumino": ">=2.6.4 <2.6.5",
+      "file": "2.0.0.lmpkg",
+      "sha256": "f5554b6814f14a0182ae4039c345e108e9b411c64af8a73a7a0ec8582240badb"
     }
   ]
 }

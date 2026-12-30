@@ -131,6 +131,18 @@ def validate(v,engine,stage,keysrc):
     with tempfile.TemporaryDirectory(prefix="lpr-stage-") as t:
         work=Path(t)
         reg=work/"registry";shutil.copytree(ROOT/"packages",reg/"packages");shutil.copy2(ROOT/"registry.json",reg/"registry.json")
+        # This workflow tests historical package APIs, independent of newer
+        # direct-function major versions. Only the staged registry is narrowed.
+        idxpath=reg/"registry.json";idx=read(idxpath)
+        for legacy_name in ("jjc1","jjc1gui","json","csv","ResSys","LuminoDataBase","LPMtest"):
+            mp=reg/"packages"/legacy_name/"version.json"
+            manifest=read(mp)
+            manifest["versions"]=[row for row in manifest["versions"] if row["version"]!="2.0.0"]
+            manifest["latest"]=max((row["version"] for row in manifest["versions"]),key=lambda x:tuple(map(int,x.split("."))))
+            raw=dump(manifest);mp.write_bytes(raw)
+            idx["packages"][legacy_name]["latest"]=manifest["latest"]
+            idx["packages"][legacy_name]["version_manifest_sha256"]=sha(raw)
+        idxpath.write_bytes(dump(idx))
         for name in SOURCE:
             try:
                 obj=make_source(name,v);write_candidate(reg,obj,v);source_test(name,lumino,lpm,reg,obj);stage_obj(stage,obj,v)

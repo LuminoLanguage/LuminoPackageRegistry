@@ -1,0 +1,15 @@
+addm //csv//
+csv.init()
+assert(csv.getDelimiter()==",")
+var rows:(lst)=[["nom","message"],["中文","x,y"],["a","b\"c"],["","multi\nline"]]
+assert(csv.loads(csv.dumps(rows))==rows)
+csv.dump("a.csv",rows)
+assert(csv.loadFile("a.csv")==rows)
+assert(csv.getHeaders("a.csv")==["nom","message"])
+csv.append("a.csv",["new","row"])
+assert(csv.loadFile("a.csv").len()==5)
+assert(csv.toDict([["a","b"],["1","2"]])==[{"a":"1","b":"2"}])
+csv.setDelimiter(";")
+assert(csv.getDelimiter()==";")
+assert(csv.loads("a;b\n")==[["a","b"]])
+assert(NOT csv.validate("\"unfinished"))

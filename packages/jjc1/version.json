@@ -1,13 +1,19 @@
 {
   "format": "lpr-versions-1",
   "name": "jjc1",
-  "latest": "1.0.0",
+  "latest": "2.0.0",
   "versions": [
     {
       "version": "1.0.0",
       "lumino": ">=2.6.0 <2.7.0",
       "file": "1.0.0.lmpkg",
       "sha256": "cf84c823250a49f26c450be9a6f0ff2e66683f13e3b71e38fd358824ab96f643"
+    },
+    {
+      "version": "2.0.0",
+      "lumino": ">=2.6.4 <2.6.5",
+      "file": "2.0.0.lmpkg",
+      "sha256": "1d7c11b5dcf529d86def455bfa02693ebe0c314163b62836b552768526904a6a"
     }
   ]
 }

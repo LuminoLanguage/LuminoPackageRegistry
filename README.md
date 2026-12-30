@@ -19,6 +19,10 @@ lpm verify csv
 
 Choose a specific version with `lpm install csv@1.0.0`. Version-aware LPM selects packages compatible with your installed Lumino runtime. Native packages additionally require the exact matching platform and ABI.
 
+## Direct function API (Lumino 2.6.4)
+
+The 2.0.0 variants of `jjc1`, `jjc1gui`, `json`, `csv`, `LuminoDataBase`, `ResSys` and `LPMtest` use ordinary direct function calls. See the [API migration and examples](preview/direct-api/README.md). Historical versions remain available.
+
 ## Package catalog & downloads
 
 These are published registry archives (`.lmpkg`), not standalone executables. LPM is the recommended installation method. Use the direct download links only after checking the matching version, platform and ABI in each manifest.

@@ -1,0 +1,21 @@
+addm //ResSys//
+ResSys.init()
+var count:(int)=0
+function step(;return:(bool)):{
+    assert(ResSys.getActive({"fname":"work"}).len()==1)
+    count++
+    return count<3
+}
+ResSys.setAutoCheck(TRUE)
+ResSys.setCheckInterval(0.001)
+ResSys.limit({"time":10},"work",lambda():ResSys.runLoop(step))
+assert(count==3)
+assert(ResSys.getActive({}).len()==0)
+var caught:(bool)=FALSE
+try:{ResSys.limit({"memory":0},"work",lambda():ResSys.runLoop(step))}
+except(ResSysError):{caught=TRUE}
+assert(caught)
+assert(ResSys.getActive({}).len()==0)
+caught=FALSE
+try:{ResSys.setCheckInterval(0)}except(ResSysError):{caught=TRUE}
+assert(caught)

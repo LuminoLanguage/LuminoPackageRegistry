@@ -1,0 +1,135 @@
+addm //Console//
+addm //filemgr// as //filemgr: fm//
+addm //smanip//
+
+Console.init()
+fm.init()
+smanip.init()
+
+^ Generate spaces ^
+function spaces(n:(int);return:(string)):{
+    var result:(string)=""
+
+    for (i:(int)=0,i<n,i++):{
+        result+=" "
+    }
+
+    return result
+}
+
+^ Escape special characters ^
+function escape(text:(string);return:(string)):{
+    text=text.smanip.replace("\\","\\\\")
+    text=text.smanip.replace("\"","\\\"")
+    text=text.smanip.replace("\n","\\n")
+    text=text.smanip.replace("\r","\\r")
+    text=text.smanip.replace("\t","\\t")
+
+    return "\""+text+"\""
+}
+
+^ Convert JSON string to dictionary ^
+function loads(text:(string);return:(dct)):{
+    return text.smanip.dict()
+}
+
+^ Load JSON file ^
+function loadFile(file:(string);return:(dct)):{
+    if (!fm.isfile(file)):{
+        Console.print("JSON: File not found\n")
+        return {}
+    }
+
+    var content:(string)=fm.read(file)
+    return loads(content)
+}
+
+^ Convert Lumino data to JSON string ^
+function dumps(data:(any),default(indent:(int)=4),default(depth:(int)=0);return:(string)):{
+    if (indent<0 OR indent>64 OR depth<0 OR depth>64):{
+        raise("JSON: Invalid indentation or nesting depth")
+    }
+
+    var kind:(string)=data.type()
+
+    if (kind=="string" OR kind=="str" OR kind=="char"):{
+        return escape(data)
+    }
+
+    if (kind=="int" OR kind=="float"):{
+        var number:(string)=data.str
+        if(kind=="float" AND number.smanip.lower() in ["nan","inf","-inf","+inf","-nan","infinity","-infinity"]):{raise("JSON: Non-finite float")}
+        return number
+    }
+
+    if (kind=="bool"):{
+        if (data==TRUE):{
+            return "true"
+        }
+        return "false"
+    }
+
+    if (kind=="void" OR kind=="VOID"):{
+        return "null"
+    }
+
+    var entries:(lst)=[]
+    var opening:(string)=""
+    var closing:(string)=""
+
+    if (kind=="dct"):{
+        opening="{"
+        closing="}"
+
+        var keys:(lst)=data.keys()
+
+        for (i:(int)=0,i<keys.len(),i++):{
+            var key:(string)=keys[i]
+            var name:(string)=escape(key)
+            var value:(string)=dumps(data[key],indent,depth+1)
+
+            if (indent==0):{
+                entries.append(name+":"+value)
+            }else():{
+                entries.append(name+": "+value)
+            }
+        }
+    }else (if (kind=="lst" OR kind=="tuple")):{
+        opening="["
+        closing="]"
+
+        for (i:(int)=0,i<data.len(),i++):{
+            var value:(string)=dumps(data[i],indent,depth+1)
+            entries.append(value)
+        }
+    }else():{
+        raise("JSON: Unsupported type")
+    }
+
+    if (entries.len()==0):{
+        return opening+closing
+    }
+
+    if (indent==0):{
+        return opening+",".smanip.join(entries)+closing
+    }
+
+    var padding:(string)=spaces((depth+1)*indent)
+    var endpadding:(string)=spaces(depth*indent)
+    var separator:(string)=",\n"+padding
+
+    return opening+"\n"+padding+separator.smanip.join(entries)+"\n"+endpadding+closing
+}
+
+^ Save Lumino data to JSON file ^
+function dump(data:(dct),file:(string),default(indent:(int)=4);return:(bool)):{
+    try:{
+        var content:(string)=dumps(data,indent,0)
+        fm.write(file,content)
+
+        return TRUE
+    }except():{
+        Console.print("JSON: Unable to write file\n")
+        return FALSE
+    }
+}

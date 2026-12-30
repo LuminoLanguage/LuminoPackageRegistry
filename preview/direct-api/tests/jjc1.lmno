@@ -1,0 +1,16 @@
+addm //jjc1, filemgr, smanip//
+#[jjc1,filemgr,smanip]#.init()
+var original:(bytes)="Hello! 中文 😀".smanip.encode("utf-8")
+for(level:(string) in ["store","normal","max"]):{
+    assert(jjc1.decompressBytes(jjc1.compressBytes(original,level))==original)
+}
+filemgr.write("sample.txt","Hello! 中文 😀")
+var info:(dct)=jjc1.create("test.jjc1",["sample.txt"],"max")
+assert(info["entries"].len()==1)
+assert(jjc1.listArchive("test.jjc1")["entries"].len()==1)
+assert(jjc1.test("test.jjc1")["entries"].len()==1)
+jjc1.extract("test.jjc1","output")
+assert(filemgr.read("output/sample.txt")=="Hello! 中文 😀")
+jjc1.compress("sample.txt","single.jjc1","normal")
+assert(filemgr.exists("single.jjc1"))
+assert(jjc1.main(["test","test.jjc1"])==0)
