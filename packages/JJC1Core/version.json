@@ -5,7 +5,7 @@
   "versions": [
     {
       "version": "1.0.0",
-      "lumino": ">=2.6.0 <2.7.0",
+      "lumino": ">=2.6.0 <2.6.3",
       "file": "1.0.0-linux-x64.lmpkg",
       "sha256": "315cd14245d91418f4914268deac4e34296d7e98b2b75e61193c1ee85bda5b58",
       "platform": "linux-x64",
@@ -13,9 +13,41 @@
     },
     {
       "version": "1.0.0",
-      "lumino": ">=2.6.0 <2.7.0",
+      "lumino": ">=2.6.0 <2.6.3",
       "file": "1.0.0-windows-x64.lmpkg",
       "sha256": "fb32ffbd43fa1fac654f0929354e20a51fc5713f6c0efed5717bbd48f5ee92c8",
+      "platform": "windows-x64",
+      "abi": "lumino-private-9-clvs-extended-cow-cxx23/windows/x64/gcc-16.2.0/boost-109300/stdcpp-20260807/cxx11-1"
+    },
+    {
+      "version": "1.0.0",
+      "lumino": ">=2.6.3 <2.6.4",
+      "file": "1.0.0-lm263-linux-x64.lmpkg",
+      "sha256": "3fb36bf0703112fd296e2bf82e7d02b016f059c0f524c3c131e1d78f52711d07",
+      "platform": "linux-x64",
+      "abi": "lumino-private-9-clvs-extended-cow-cxx23/linux/x64/gcc-15.2.0/boost-109000/stdcpp-20260321/cxx11-1"
+    },
+    {
+      "version": "1.0.0",
+      "lumino": ">=2.6.4 <2.6.5",
+      "file": "1.0.0-lm264-linux-x64.lmpkg",
+      "sha256": "141e4a394475d2961d8dae3a57f23e0e20f2be11c358ca165da47a00791f89c3",
+      "platform": "linux-x64",
+      "abi": "lumino-private-9-clvs-extended-cow-cxx23/linux/x64/gcc-15.2.0/boost-109000/stdcpp-20260321/cxx11-1"
+    },
+    {
+      "version": "1.0.0",
+      "lumino": ">=2.6.3 <2.6.4",
+      "file": "1.0.0-lm263-windows-x64.lmpkg",
+      "sha256": "99e8cc9d5c965068b646af1ab6f56cdc7626402a368eefad1eb832e10af54ddf",
+      "platform": "windows-x64",
+      "abi": "lumino-private-9-clvs-extended-cow-cxx23/windows/x64/gcc-16.2.0/boost-109300/stdcpp-20260807/cxx11-1"
+    },
+    {
+      "version": "1.0.0",
+      "lumino": ">=2.6.4 <2.6.5",
+      "file": "1.0.0-lm264-windows-x64.lmpkg",
+      "sha256": "bbd5cddebec5e9796c3aba6681009124694a403733dc0e7752edf3646d7f4cfa",
       "platform": "windows-x64",
       "abi": "lumino-private-9-clvs-extended-cow-cxx23/windows/x64/gcc-16.2.0/boost-109300/stdcpp-20260807/cxx11-1"
     }

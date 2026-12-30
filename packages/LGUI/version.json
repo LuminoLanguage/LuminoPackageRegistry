@@ -37,9 +37,25 @@
     },
     {
       "version": "1.4.0",
-      "lumino": ">=2.6.0 <2.7.0",
+      "lumino": ">=2.6.0 <2.6.3",
       "file": "1.4.0-windows-x64.lmpkg",
       "sha256": "49fd6e2487e43fb98c6ed641c00a86a1f1fae606aa7cae2fc3c4523a5374c16b",
+      "platform": "windows-x64",
+      "abi": "lumino-private-9-clvs-extended-cow-cxx23/windows/x64/gcc-16.2.0/boost-109300/stdcpp-20260807/cxx11-1"
+    },
+    {
+      "version": "1.4.0",
+      "lumino": ">=2.6.3 <2.6.4",
+      "file": "1.4.0-lm263-windows-x64.lmpkg",
+      "sha256": "24265c0e3ac06174cd36d0cc12b712a7c09836efe1215f1395966e3fb291d8ce",
+      "platform": "windows-x64",
+      "abi": "lumino-private-9-clvs-extended-cow-cxx23/windows/x64/gcc-16.2.0/boost-109300/stdcpp-20260807/cxx11-1"
+    },
+    {
+      "version": "1.4.0",
+      "lumino": ">=2.6.4 <2.6.5",
+      "file": "1.4.0-lm264-windows-x64.lmpkg",
+      "sha256": "30c6a446b7a869aa033d39bc9a7004d587c557e0766522571dc7f5d26612ee34",
       "platform": "windows-x64",
       "abi": "lumino-private-9-clvs-extended-cow-cxx23/windows/x64/gcc-16.2.0/boost-109300/stdcpp-20260807/cxx11-1"
     }

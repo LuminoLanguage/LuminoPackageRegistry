@@ -84,3 +84,7 @@ Some documents describe historical preview builds. Check the registry manifest a
 See the [registry guide](docs/registry.md) for source and native package publication, compatibility checks, and historical details. Do not replace an already published package version.
 
 [Browse all package versions](packages/) · [Read registry metadata](registry.json) · [Report an issue](https://github.com/LuminoLanguage/LuminoPackageRegistry/issues)
+
+## Lumino 2.6.3 and 2.6.4 compatibility
+
+The [compatibility report](compat-263-264/report.json) records the exact runtime revisions, verified platforms and newly published variants. LPM selects the compatible file via each package's version manifest. Earlier archives remain immutable. New native variants are rebuilt against the matching SDK unless they are previously published immutable variants, which are tested as-is. A shared ABI label alone is not proof of compatibility.

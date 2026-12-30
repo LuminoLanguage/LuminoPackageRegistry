@@ -53,7 +53,7 @@
           }
         }
       },
-      "version_manifest_sha256": "287c12536cdf78fc82d5f032e4ce0669efaa299223d17c256c55de3cccf6b1b2"
+      "version_manifest_sha256": "3a352550d9b02b814d97ab91cc72fb9864e5978ee053b0b3f9345aec484a81fe"
     },
     "json": {
       "description": "JSON source module for CLumino 2.4.51, explicit smanip conversions and bounded serialization; strict Lumino 2.6.2 compatibility variant (direct function API)",
@@ -108,7 +108,7 @@
           }
         }
       },
-      "version_manifest_sha256": "f772c2e16a916b5737c1d8486d49a44730581c0890325cc9582ea78ff157ebae"
+      "version_manifest_sha256": "5b5a949910869b8f313a0fd16fc1848784d3cad32e94a0236e5270b4c2c9d4c0"
     },
     "olcompile": {
       "description": "OLCompile Windows x64 one-file packager (0.5.0); historical experimental AOT versions remain installable",
@@ -130,7 +130,7 @@
           "sha256": "baefe5e90dddbcf398ed65137a68ca80d77fc6bf5d2f050d2e11d056cc9df725"
         }
       },
-      "version_manifest_sha256": "b2c3ded4b3ef9fd1019eaa1c5a5bceb95b43a2d7b6c4328ce213f9db2bc71c1b"
+      "version_manifest_sha256": "2e2704ac882146f8157be83a94efb081478aca9d2b1a7eeefebe6b1f49fdda3b"
     },
     "LuminoDataBase": {
       "description": "Experimental pure Lumino binary database (.lmdb); requires Lumino 2.4.56 or compatible runtime; strict Lumino 2.6.2 compatibility variant (direct function API)",
@@ -215,7 +215,7 @@
           }
         }
       },
-      "version_manifest_sha256": "4724ddb2c5a8dc3f887412e549682d65bb2c8203848ad79bf26a79a9ebf3a5f6"
+      "version_manifest_sha256": "85f22c4e50fc33ebc629354769fd352d244f2b9fd563ec4ccc4dd5182dce1457"
     },
     "requests": {
       "description": "HTTP requests through cURL with structured subprocess arguments",
@@ -263,7 +263,7 @@
       "description": "SQLite CLI-backed database queries and updates",
       "latest": "1.0.0",
       "versions": {},
-      "version_manifest_sha256": "91e963c2a8eb890c58b6de44dfbc11f9276cf84f219a5689fdc88657331efb15"
+      "version_manifest_sha256": "55749a14193427550f87d62a03161c36444ee4a2e59881a406865a452f13210d"
     },
     "threading": {
       "description": "Isolated Lumino worker tasks using multitasks",
